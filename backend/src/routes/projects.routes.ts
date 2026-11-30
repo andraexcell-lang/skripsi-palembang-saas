@@ -2280,7 +2280,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
     const margin = { top: 1700, right: 1700, bottom: 1700, left: 2267, header: 708, footer: 708 };
 
     const doc = new Document({
-      creator: 'Skripsi Palembang',
+      creator: 'SkripsiPlg',
       title: judul,
       description: `${jenisSelected} — ${judul}`,
       styles: {

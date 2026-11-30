@@ -581,7 +581,7 @@ router.post('/bjt', requireAuth, async (req: AuthRequest, res) => {
 
     const page = { size: { width: 11905, height: 16837 }, margin: { top: 1700, right: 1700, bottom: 1700, left: 1700 } };
     const doc = new Document({
-      creator: 'Skripsi Palembang',
+      creator: 'SkripsiPlg',
       title: `BJT ${mataKuliah}`,
       description: `Buku Jawaban Tugas — ${mataKuliah}`,
       styles: { default: { document: { run: { font: TNR, size }, paragraph: { spacing: { before: 0, after: 0, line: 360 } } } } },

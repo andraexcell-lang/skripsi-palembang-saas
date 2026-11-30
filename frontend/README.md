@@ -1,4 +1,4 @@
-# frontend — Skripsi Palembang (Next.js 16)
+# frontend — SkripsiPlg (Next.js 16)
 
 Aplikasi web utama: App Router + React 19 + Tailwind 4. Deploy ke Vercel
 (root directory = folder ini). Ringkasan proyek & arsitektur: lihat

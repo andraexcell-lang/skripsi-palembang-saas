@@ -1,4 +1,4 @@
-# Deploy Skripsi Palembang SaaS
+# Deploy SkripsiPlg SaaS
 
 ## 1. Backend → Railway
 

@@ -37,12 +37,12 @@ const IcWa = () => (
 
 /* ---------- kartu karya ---------- */
 const KARYA = [
-  { label: 'Skripsi', desc: 'S1 · Bab 1–5 lengkap', href: '/dashboard/proyek/buat?jenis=skripsi', fitur: 'proyek', wrap: 'bg-brand-primary/10 text-brand-primary', dot: 'bg-brand-primary', Icon: IcCap },
-  { label: 'Tesis', desc: 'S2 · Analisis mendalam', href: '/dashboard/proyek/buat?jenis=tesis', fitur: 'proyek', wrap: 'bg-accent-purple/10 text-accent-purple', dot: 'bg-accent-purple', Icon: IcBook },
-  { label: 'Disertasi', desc: 'S3 · Kebaruan penelitian', href: '/dashboard/proyek/buat?jenis=disertasi', fitur: 'proyek', wrap: 'bg-violet-600/10 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300', dot: 'bg-violet-600 dark:bg-violet-500', Icon: IcAward },
-  { label: 'Artikel Sinta', desc: 'Jurnal terakreditasi', href: '/dashboard/artikel-sinta', fitur: 'artikel-sinta', wrap: 'bg-amber-500/10 text-amber-600 dark:text-amber-400', dot: 'bg-amber-500', Icon: IcFile },
-  { label: 'Artikel Scopus', desc: 'Jurnal internasional', href: '/dashboard/artikel-scopus', fitur: 'artikel-scopus', wrap: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', dot: 'bg-emerald-500', Icon: IcGlobe },
-  { label: 'Karil UT', desc: 'Artikel Karya Ilmiah UT', href: '/dashboard/karil', fitur: 'karil', wrap: 'bg-accent-teal/10 text-accent-teal', dot: 'bg-accent-teal', Icon: IcBook },
+  { label: 'Skripsi', desc: 'S1 · Bab 1–5 lengkap', href: '/dashboard/proyek/buat?jenis=skripsi', fitur: 'proyek', Icon: IcCap },
+  { label: 'Tesis', desc: 'S2 · Analisis mendalam', href: '/dashboard/proyek/buat?jenis=tesis', fitur: 'proyek', Icon: IcBook },
+  { label: 'Disertasi', desc: 'S3 · Kebaruan penelitian', href: '/dashboard/proyek/buat?jenis=disertasi', fitur: 'proyek', Icon: IcAward },
+  { label: 'Artikel Sinta', desc: 'Jurnal terakreditasi', href: '/dashboard/artikel-sinta', fitur: 'artikel-sinta', Icon: IcFile },
+  { label: 'Artikel Scopus', desc: 'Jurnal internasional', href: '/dashboard/artikel-scopus', fitur: 'artikel-scopus', Icon: IcGlobe },
+  { label: 'Karil UT', desc: 'Artikel Karya Ilmiah UT', href: '/dashboard/karil', fitur: 'karil', Icon: IcBook },
 ];
 
 const NAMA_JENIS: Record<string, string> = {
@@ -126,6 +126,7 @@ export default function DashboardIndex() {
   const pct = latest ? Math.round((doneCount / 5) * 100) : 0;
   const tampil = recent.filter((p) => (filter === 'semua' ? true : filter === 'artikel' ? isArtikel(p.jenis) : !isArtikel(p.jenis))).slice(0, 6);
   const paket = bal?.plan && bal.plan !== 'free' ? `Paket ${cap(bal.plan)}` : 'Paket Gratis';
+  const firstName = name && name !== '?' ? String(name).split(/[\s@.]+/)[0] : '';
 
   const btnPrimer = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors bg-brand-primary text-white hover:bg-brand-primary-hover px-4 py-2';
   const btnOutline = 'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-colors border border-border-strong text-text-primary hover:bg-bg-surface-hover px-4 py-2';
@@ -133,8 +134,16 @@ export default function DashboardIndex() {
   return (
     <div className="flex-1 overflow-y-auto p-3 lg:p-5">
       <div className="mx-auto max-w-5xl space-y-3 pb-10">
+        {/* Sapaan */}
+        <div className="pb-0.5">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-primary">Ruang Tulis</p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-text-primary">
+            Selamat menulis{firstName ? `, ${firstName}` : ''}.
+          </h1>
+        </div>
+
         {/* Baris atas: Proyek Baru + notifikasi + akun */}
-        <div className="flex flex-wrap items-center justify-between gap-2 sm:justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link href="/dashboard/proyek/buat" className={btnPrimer}>
             <IcPlus /> Proyek Baru
           </Link>
@@ -210,19 +219,19 @@ export default function DashboardIndex() {
         {/* Terakhir dibuat + Paket */}
         <div className="grid gap-2.5 lg:grid-cols-3">
           {latest ? (
-            <div className="relative overflow-hidden rounded-xl border border-[#B9D4FF] bg-[#E7F1FF] p-3 dark:border-[#2C4370] dark:bg-[#14243F] lg:col-span-2">
-              <svg className="pointer-events-none absolute -top-1 right-2 hidden h-20 text-[#2875FF] opacity-70 sm:block" viewBox="0 0 80 80" aria-hidden>
+            <div className="relative overflow-hidden rounded-xl border border-border-subtle bg-bg-surface p-3 lg:col-span-2">
+              <svg className="pointer-events-none absolute -top-1 right-2 hidden h-20 text-brand-primary/25 opacity-70 sm:block" viewBox="0 0 80 80" aria-hidden>
                 {[0, 1, 2, 3, 4].map((r) => [0, 1, 2, 3, 4].map((c) => (
                   <rect key={`${r}-${c}`} x={c * 15 + 2} y={r * 15 + 2} width="7" height="7" rx="1.5" fill="currentColor" opacity={(5 - r) * 0.09 + (5 - c) * 0.03} />
                 )))}
               </svg>
               <div className="relative">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-bg-surface px-2.5 py-1 text-xs font-medium text-[#2563EB] dark:bg-[#1B2E52] dark:text-[#93B4FF]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-bg-base px-2.5 py-1 text-xs font-medium text-brand-primary">
                   <IcClock /> Terakhir dibuat
                 </span>
                 <p className="mt-1.5 line-clamp-2 pr-0 text-base font-bold leading-snug text-text-primary sm:pr-24">{latest.judul}</p>
                 <div className="mt-1.5 flex items-center gap-2">
-                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#C6DAF5] dark:bg-[#2A3A55]">
+                  <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-bg-base">
                     <div className="h-full rounded-full bg-brand-primary" style={{ width: `${pct}%` }} />
                   </div>
                   <span className="shrink-0 text-xs font-semibold text-text-primary">{doneCount}/5 bab · {pct}%</span>
@@ -238,8 +247,8 @@ export default function DashboardIndex() {
               </div>
             </div>
           ) : (
-            <div className="relative overflow-hidden rounded-xl border border-[#B9D4FF] bg-[#E7F1FF] p-3 dark:border-[#2C4370] dark:bg-[#14243F] lg:col-span-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-bg-surface px-2.5 py-1 text-xs font-medium text-[#2563EB] dark:bg-[#1B2E52] dark:text-[#93B4FF]">
+            <div className="relative overflow-hidden rounded-xl border border-border-subtle bg-bg-surface p-3 lg:col-span-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-bg-base px-2.5 py-1 text-xs font-medium text-brand-primary">
                 <IcClock /> Belum ada proyek
               </span>
               <p className="mt-1.5 line-clamp-2 pr-0 text-base font-bold leading-snug text-text-primary sm:pr-24">
@@ -255,9 +264,9 @@ export default function DashboardIndex() {
           )}
 
           {/* Kartu paket */}
-          <div className="rounded-xl border border-[#E6D3A3] bg-[#FBF1D9] p-3 dark:border-[#4C3E1F] dark:bg-[#2B2311]">
+          <div className="rounded-xl border border-border-subtle bg-bg-surface p-3">
             <div className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-bg-surface text-[#9A7328] dark:bg-[#1C170B]">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-bg-base text-brand-primary">
                 <IcCrown />
               </span>
               <div className="min-w-0">
@@ -281,11 +290,11 @@ export default function DashboardIndex() {
               {bal === null ? 'Memuat…' : `${bal.credits} kredit tersisa`}
             </p>
 
-            <Link href="/dashboard/billing" className={`${btnOutline} mt-2 w-full border-[#E6D3A3] bg-bg-surface dark:border-[#4C3E1F] dark:bg-[#1C170B]`}>
+            <Link href="/dashboard/billing" className={`${btnOutline} mt-2 w-full`}>
               Tambah Kredit <IcArrowRight />
             </Link>
 
-            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-[#E6D3A3] pt-2.5 dark:border-[#4C3E1F]">
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-t border-border-subtle pt-2.5">
               <a
                 href="/download/SkripsiPalembangSetup-latest.exe"
                 download
@@ -294,16 +303,16 @@ export default function DashboardIndex() {
               >
                 <IcDownload /> Unduh Plugin Word
               </a>
-              <span className="text-[#E6D3A3] dark:text-[#4C3E1F]">·</span>
+              <span className="text-border-strong">·</span>
               <Link href="/hubungkan" className="text-xs font-medium text-text-secondary hover:text-brand-primary hover:underline" title="Hubungkan Plugin Word">
                 Hubungkan
               </Link>
-              <span className="text-[#E6D3A3] dark:text-[#4C3E1F]">·</span>
+              <span className="text-border-strong">·</span>
               <a
                 href={GRUP_WA || '#'}
                 target={GRUP_WA ? '_blank' : undefined}
                 rel="noreferrer"
-                className="flex items-center gap-1.5 text-xs font-semibold text-[#0B7A38] dark:text-[#25D366] hover:underline"
+                className="flex items-center gap-1.5 text-xs font-semibold text-success hover:underline"
                 title={GRUP_WA ? undefined : 'Link Grup WA belum diisi'}
               >
                 <IcWa /> Grup WA
@@ -312,28 +321,39 @@ export default function DashboardIndex() {
           </div>
         </div>
 
-        {/* Mulai buat karya */}
+        {/* Buat naskah baru */}
         <div data-fitur="proyek">
-          <div className="mb-2 flex items-center justify-between gap-2">
-            <h2 className="text-[15px] font-bold text-text-primary">Mulai buat karya</h2>
+          <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-primary">Mulai dari sini</p>
+              <h2 className="font-display text-xl font-semibold tracking-tight text-text-primary">Buat naskah baru</h2>
+            </div>
             <Link href="/dashboard/proyek" className="flex shrink-0 items-center gap-1 text-xs font-semibold text-text-secondary hover:text-brand-primary">
               <span className="sm:hidden">Lihat semua</span>
-              <span className="hidden sm:inline">Pilih jenis karya sesuai kebutuhanmu</span>
+              <span className="hidden sm:inline">Kelola semua proyek</span>
               <IcArrowRightSm />
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {KARYA.map((k) => (
-              <Link key={k.label} href={k.href} data-fitur={k.fitur}>
-                <div className="flex h-full items-center gap-2 rounded-xl border-2 border-border-subtle bg-bg-surface p-2.5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_3px_8px_rgba(15,23,42,0.05)] transition-colors hover:border-brand-primary">
-                  <span className={`flex size-8 shrink-0 items-center justify-center rounded-lg ${k.wrap}`}>
-                    <span className={`grid size-5 shrink-0 place-items-center rounded-full text-white ${k.dot}`}><k.Icon /></span>
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <h3 className="truncate text-sm font-bold leading-tight text-text-primary">{k.label}</h3>
-                    <p className="mt-0.5 text-xs leading-snug text-text-secondary">{k.desc}</p>
+              <Link
+                key={k.label}
+                href={k.href}
+                data-fitur={k.fitur}
+                className="group flex items-start gap-3 rounded-lg border border-border-subtle bg-bg-surface p-3.5 transition-colors hover:border-brand-primary"
+              >
+                <span className="grid size-9 shrink-0 place-items-center rounded-md border border-border-subtle bg-bg-base text-brand-primary">
+                  <k.Icon />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="truncate font-display text-[0.95rem] font-semibold text-text-primary">{k.label}</h3>
+                    <span className="shrink-0 text-text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-brand-primary">
+                      <IcArrowRightSm />
+                    </span>
                   </div>
+                  <p className="mt-0.5 text-xs leading-snug text-text-secondary">{k.desc}</p>
                 </div>
               </Link>
             ))}

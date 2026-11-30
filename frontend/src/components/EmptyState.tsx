@@ -66,7 +66,7 @@ export default function EmptyState({
     'rounded-md bg-brand-primary px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-brand-primary-hover';
   return (
     <div className="flex flex-col items-center justify-center gap-3 px-4 py-10 text-center">
-      <span className="text-[#cbd5e1] dark:text-[#cbd5e1]">{ikon}</span>
+      <span className="text-text-muted">{ikon}</span>
       {judul && <p className="max-w-md text-base font-bold text-text-primary">{judul}</p>}
       <p className="max-w-md text-sm text-text-muted">{teks}</p>
       {aksi &&

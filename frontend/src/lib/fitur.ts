@@ -11,7 +11,7 @@ export type GrupFitur = { grup: string; items: Fitur[] };
 export const DAFTAR_FITUR: GrupFitur[] = [
   {
     grup: 'Utama',
-    items: [{ slug: 'asisten', label: 'AI Skripsi Palembang', ket: 'Asisten chat + FAB di semua halaman' }],
+    items: [{ slug: 'asisten', label: 'Asisten SkripsiPlg', ket: 'Asisten chat + FAB di semua halaman' }],
   },
   {
     grup: 'Penelitian',

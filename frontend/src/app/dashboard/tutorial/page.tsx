@@ -9,7 +9,7 @@ import Link from 'next/link';
 type Video = { judul: string; url?: string };
 
 const VIDEOS: Video[] = [
-  { judul: 'TUTORIAL SKRISI PALEMBANG' },
+  { judul: 'TUTORIAL SKRIPSIPLG' },
   { judul: 'CARA MENCARI JUDUL SKRIPSI/TESIS/DISERTASI/ARTIKEL' },
   { judul: 'TUTORIAL MENCARI ARTIKEL' },
   { judul: 'TUTORIAL PENGERJAAN SKRIPSI/TESIS/DISERTASI KUANTITATIF' },
@@ -38,7 +38,7 @@ export default function TutorialPage() {
       <div className="flex-1 p-8 max-w-4xl mx-auto w-full space-y-4 overflow-y-auto pb-24">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">Video Tutorial</h1>
-          <p className="text-text-secondary text-sm">Panduan memakai Skripsi Palembang — dari membuat judul sampai ekspor Word.</p>
+          <p className="text-text-secondary text-sm">Panduan memakai SkripsiPlg - dari membuat judul sampai ekspor Word.</p>
         </div>
 
         {/* Grid video paritas §3.18 — 2 kolom, thumbnail + judul + badge */}
@@ -56,7 +56,7 @@ export default function TutorialPage() {
                   {/* Overlay judul kiri atas — paritas screenshot referensi */}
                   <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/70 to-transparent p-3">
                     <p className="text-sm font-bold text-white drop-shadow line-clamp-2">{v.judul}</p>
-                    <p className="text-[11px] text-white/80">Skripsi Palembang</p>
+                    <p className="text-[11px] text-white/80">SkripsiPlg</p>
                   </div>
                   {!thumb && (
                     <div className="absolute inset-0 grid place-items-center" aria-hidden="true">

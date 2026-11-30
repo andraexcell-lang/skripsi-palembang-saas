@@ -1,9 +1,10 @@
-# Skripsi Palembang — AI Riset Assistant
+# SkripsiPlg — Independent Research & Consulting
 
 Layanan SaaS berbahasa Indonesia untuk membantu penyusunan skripsi, tesis, disertasi,
 artikel jurnal, hingga tugas tutorial online (Tuton UT & Karil UT) dengan bantuan AI.
-Antarmuka berparitas dengan mantrariset.com (analisis per tombol/halaman ada di
-`hasil-analisis-mantrariset/`).
+Antarmuka memakai identitas visual **Ruang Tulis** (palet Sage, Fraunces + Plus Jakarta
+Sans) yang sengaja dibedakan dari mantrariset.com. Dokumen analisis lama tetap tersimpan
+di `hasil-analisis-mantrariset/` sebagai arsip.
 
 ## Stack
 

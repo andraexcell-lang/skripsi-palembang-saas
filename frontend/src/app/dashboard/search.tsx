@@ -43,13 +43,13 @@ export default function DashboardSearch() {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') buka(); }}
-            aria-label="Buka AI Skripsi Palembang"
+            aria-label="Buka AI SkripsiPlg"
             className="w-full bg-transparent text-text-primary outline-none focus-visible:ring-0 text-sm py-1"
           />
           {!q && (
             <span className="pointer-events-none absolute inset-0 flex items-center overflow-hidden text-text-muted text-sm">
               <span className="truncate sm:hidden">Tanya AI, atau ketik / untuk mulai…</span>
-              <span className="hidden truncate sm:inline">Tanya AI Skripsi Palembang, atau ketik / untuk mulai membuat proyek…</span>
+              <span className="hidden truncate sm:inline">Tanya AI SkripsiPlg, atau ketik / untuk mulai membuat proyek…</span>
             </span>
           )}
 
@@ -69,7 +69,7 @@ export default function DashboardSearch() {
         <button
           type="button"
           onClick={buka}
-          aria-label="Buka AI Skripsi Palembang"
+          aria-label="Buka AI SkripsiPlg"
           className="flex shrink-0 items-center justify-center rounded-full bg-brand-primary text-white transition-opacity hover:opacity-90 focus-visible:outline-none size-9"
         >
           <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>

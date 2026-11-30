@@ -150,7 +150,7 @@ export default function AsistenPage() {
     try {
       const ctx = next.slice(-6).map((m) => `${m.role}: ${m.text}`).join('\n');
       const data = await aiGenerate(
-        `Kamu AI asisten skripsi "Skripsi Palembang". Jawab ringkas, akademik, Indonesia. Bila diminta judul, beri 10 judul bernomor. Perintah cepat bila pesan diawali slash: /judul <tema> → tanyakan metode penelitian lalu berikan 10 judul bernomor; /skripsi, /tesis, /disertasi → pandu membuat proyek baru sesuai jenjang dari judul yang sudah dimiliki; /sinta, /scopus → pandu membuat artikel jurnal sesuai indeksnya; /parafrase → parafrase teks yang dikirim user; /ppt → pandu mengunggah skripsi/proposal menjadi PPT; /cari artikel → pandu mencari artikel jurnal; /kelayakan judul → nilai kelayakan judul dengan skor, kekuatan, dan celah (gratis). Bila topik besar tanpa perintah, arahkan ke /judul atau /skripsi.\n\nRiwayat:\n${ctx}\n\nPesan: ${q}`,
+        `Kamu AI asisten skripsi "SkripsiPlg". Jawab ringkas, akademik, Indonesia. Bila diminta judul, beri 10 judul bernomor. Perintah cepat bila pesan diawali slash: /judul <tema> → tanyakan metode penelitian lalu berikan 10 judul bernomor; /skripsi, /tesis, /disertasi → pandu membuat proyek baru sesuai jenjang dari judul yang sudah dimiliki; /sinta, /scopus → pandu membuat artikel jurnal sesuai indeksnya; /parafrase → parafrase teks yang dikirim user; /ppt → pandu mengunggah skripsi/proposal menjadi PPT; /cari artikel → pandu mencari artikel jurnal; /kelayakan judul → nilai kelayakan judul dengan skor, kekuatan, dan celah (gratis). Bila topik besar tanpa perintah, arahkan ke /judul atau /skripsi.\n\nRiwayat:\n${ctx}\n\nPesan: ${q}`,
         'chat'
       );
       const balasan: M[] = [...next, { role: 'ai', text: data.result }];
@@ -168,7 +168,7 @@ export default function AsistenPage() {
   return (
     <div className="relative flex flex-col h-full bg-bg-base">
       <header className="h-16 flex items-center justify-between px-8 border-b border-border-subtle bg-bg-base">
-        <div className="font-bold text-brand-primary">AI Skripsi Palembang</div>
+        <div className="font-bold text-brand-primary">AI SkripsiPlg</div>
         <div className="flex items-center gap-2">
           {chat.length > 0 && (
             <button
