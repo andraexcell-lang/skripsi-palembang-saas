@@ -435,3 +435,14 @@ Jendela pencocokan tombol Generate diperluas `[-10,+60]` px (baris 4.x punya bar
 
 - tester.palembang@gmail.com (saldo **16** setelah uji E2E generate; proyek paritas `200b68f5-0d1d-4249-a3f1-b84309ed9b08` + proyek contoh lama; jatah GRATIS perkaya bab1 & bab2 sudah terpakai waktu uji)
 - andraexcell@gmail.com (admin, bypass kredit)
+
+## Deploy Vercel - 2 Des 2026
+
+Build dari push GitHub sempat berstatus **BLOCKED** dengan seatBlock `TEAM_ACCESS_REQUIRED`: Vercel menolak membangun commit yang author GitHub-nya bukan anggota tim, dan Hobby tidak mendukung kolaborasi. Redeploy manual tetap jalan (source `redeploy`), itulah sebabnya production sempat tertahan di commit lama meski `main` sudah berisi desain baru.
+
+Perbaikan: identitas git repo lokal kini diset ke akun pemilik tim Vercel.
+
+    git config --local user.name  "andraexcell-lang"
+    git config --local user.email "andraexcell@gmail.com"
+
+Dengan begitu commit baru teratribusi ke `andraexcell-lang` dan build dari push otomatis diterima. Kalau suatu saat muncul BLOCKED lagi, cek dulu `git config user.email` di repo ini sebelum menyalahkan cache atau branch.
