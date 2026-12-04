@@ -54,13 +54,14 @@ export default function BuatSkripsiPage() {
     skripsi: 'Skripsi (S1)',
     tesis: 'Tesis (S2)',
     tesis_tridinanti: 'Tesis Magister Manajemen (Tridinanti / PLS-SEM)',
+    tesis_mmutp_pls: 'Tesis S2 MMUTP (PLS-SEM)',
     disertasi: 'Disertasi (S3)',
     artikel: 'Ubah Skripsi → Artikel',
   };
 
   function pilihJenis(v: string) {
     setJenis(v);
-    if (v === 'tesis_tridinanti') {
+    if (v === 'tesis_tridinanti' || v === 'tesis_mmutp_pls') {
       setMetode('Kuantitatif');
       if (!kampus) setKampus('Universitas Tridinanti');
       if (!jurusan) setJurusan('Magister Manajemen');
@@ -90,7 +91,7 @@ export default function BuatSkripsiPage() {
   useEffect(() => {
     try {
       const j = new URLSearchParams(window.location.search).get('jenis');
-      if (j === 'tesis' || j === 'disertasi' || j === 'skripsi' || j === 'tesis_tridinanti') {
+      if (j === 'tesis' || j === 'disertasi' || j === 'skripsi' || j === 'tesis_tridinanti' || j === 'tesis_mmutp_pls') {
         pilihJenis(j);
       }
     } catch { /* abaikan */ }
@@ -199,6 +200,7 @@ export default function BuatSkripsiPage() {
                 ['skripsi', 'Skripsi (S1)'],
                 ['tesis', 'Tesis (S2)'],
                 ['tesis_tridinanti', 'Tesis MM (Tridinanti / PLS-SEM)'],
+                ['tesis_mmutp_pls', 'Tesis S2 MMUTP (PLS-SEM)'],
                 ['disertasi', 'Disertasi (S3)'],
                 ['artikel', 'Ubah Skripsi → Artikel'],
               ].map(([v, l]) => (

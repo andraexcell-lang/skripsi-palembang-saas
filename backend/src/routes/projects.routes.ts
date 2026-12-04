@@ -6,6 +6,7 @@ import { requireAuthOrKey } from '../middleware/apiKey';
 import { supabaseAdmin, supabaseAnon } from '../config/supabase';
 import { consumeCredits, getBalance, FEATURE_COSTS } from '../services/credits.service';
 import { generateContent, generateContentStream } from '../services/ai.service';
+import { JENIS_MMUTP, isMmutp, V_TESIS_MMUTP, panduanSubMmutp, buatPromptBabMmutp } from '../services/mmutp.service';
 
 const router = Router();
 const db = () => supabaseAdmin || supabaseAnon;
@@ -18,7 +19,7 @@ const BAB_LIST = ['bab1', 'bab2', 'bab3', 'bab4', 'bab5', 'lampiran'];
 // Biaya per bab: tesis 8 kredit (paritas referensi), lainnya 10. Lampiran GRATIS
 // (referensi men-auto-generate Lampiran setelah Bab III tanpa memotong kredit).
 export const biayaBab = (p: any, bab?: string) =>
-  bab === 'lampiran' ? 0 : (p?.jenis === 'tesis' || p?.jenis === 'tesis_tridinanti') ? 8 : FEATURE_COSTS.bab;
+  bab === 'lampiran' ? 0 : (p?.jenis === 'tesis' || p?.jenis === 'tesis_tridinanti' || isMmutp(p)) ? 8 : FEATURE_COSTS.bab;
 
 /* ===== Struktur bab baku per metode (paritas mantrariset) =====
    Data varian diekstrak dari chunk 5702-d00db968a5b82f86.js (kamus `d` +
@@ -256,6 +257,12 @@ function subPanduan(p: any, bab: string, sub: string): { panduan: string; kata: 
   const key = d ? d.key : '';
   const bebas = isSubBebasSitasi(sub, key);
 
+  // Jenis baru Tesis S2 MMUTP (PLS-SEM): panduan & target kata dari modul sendiri.
+  if (isMmutp(p)) {
+    const m = panduanSubMmutp(key);
+    return { panduan: m.panduan, kata: m.kata, bebasSitasi: m.bebasSitasi || bebas, key };
+  }
+
   let kata = '300-600';
   if (key === 'latar_belakang' || key === 'latar_belakang_umum_khusus') {
     kata = '600-1000';
@@ -428,6 +435,7 @@ function terapkanOverlay(v: Varian, overlays: OverlayDef[]): Varian {
 // Varian final proyek: metode -> varian, lalu overlay tesis/disertasi (jenis)
 export function varianFor(p?: { metode?: string; jenis?: string } | null): Varian {
   const jenis = p?.jenis;
+  if (isMmutp(p)) return V_TESIS_MMUTP; // jenis baru Tesis S2 MMUTP (PLS-SEM) — terisolasi
   if (jenis === 'tesis_tridinanti') {
     return V_TESIS_TRIDINANTI;
   }
@@ -660,7 +668,8 @@ export function babPrompt(bab: string, p: any, refs: { doi: string; title: strin
   const style = p.citation_style || 'APA 7th';
   const lang = p.language || 'Indonesia';
   const base = `Judul: ${p.judul}\nJenis: ${p.jenis}\nMetode: ${p.metode}\nBahasa penulisan: ${lang}\nGaya sitasi: ${style}\n${p.initial_data ? `Data awal penelitian: ${String(p.initial_data).slice(0, 1000)}\n` : ''}`;
-  const ref = refBlock(refs, bab);
+  // Jenis MMUTP: tanpa pembatasan buku khusus Bab I (aturan sumbernya ada di mmutp.service).
+  const ref = refBlock(refs, isMmutp(p) ? undefined : bab);
   const scopeNote = p.ref_scope && p.ref_scope !== 'umum' ? `Prioritaskan referensi ${p.ref_scope}.\n` : '';
   const outlineNote = p.custom_outline ? `Ikuti struktur bab kustom berikut (jangan pakai struktur standar):\n${String(p.custom_outline).slice(0, 2000)}\n` : '';
   const fenomena = p.fetch_fenomena && bab === 'bab1'
@@ -848,13 +857,31 @@ export function babPrompt(bab: string, p: any, refs: { doi: string; title: strin
       ? `DATA TABULASI HASIL OLAH DATA (milik penulis — satu-satunya sumber angka): seluruh angka/tabel hasil pada Bab IV WAJIB diambil PERSIS dari data di bawah; angka yang tidak ada di data ini DILARANG dikarang; bila data tidak mencukupi suatu analisis, sajikan tanpa mengarang angka.\n${String(p.content.tabulasi).slice(0, 12000)}\n`
       : '';
 
+  // Jenis baru Tesis S2 MMUTP (PLS-SEM): seluruh prompt bab penuh dari modul sendiri.
+  if (isMmutp(p)) {
+    const kisiMm = (() => {
+      if (bab !== 'lampiran') return '';
+      const b3 = String(p?.content?.bab3 || '');
+      const mul = b3.search(/^3\.5\s+\S/m);
+      if (mul < 0) return '';
+      const sisa = b3.slice(mul);
+      const akhir = sisa.search(/^3\.6\s+\S/m);
+      return (akhir > 0 ? sisa.slice(0, akhir) : sisa).slice(0, 24000);
+    })();
+    return buatPromptBabMmutp({
+      bab, base, ref, wajib, sitasi: SITASI, sitasiBab5: SITASI_BAB5,
+      scopeNote, outlineNote, populasiNote, desainNote, softwareNote, baganNote, tabulasiNote,
+      kisiKonteks: kisiMm,
+    });
+  }
+
   const map: Record<string, string> = {
     bab1: `${struktur1}${target1}Judul: karya berikut.\n${base}${ref}\n${wajib}${fenomena}Tulis akademik formal Indonesia, siap tempel ke Word.\n${scopeNote}${outlineNote}${SITASI}${SITASI_KUTIP}`,
     bab2: `${struktur2}${target2}${baganNote}Judul: karya berikut.\n${base}${ref}\n${scopeNote}${outlineNote}${SITASI}${SITASI_KUTIP}`,
     bab3: `${struktur3}${target3}${populasiNote}${desainNote}${softwareNote}Judul: karya berikut.\n${base}${ref}\nIkuti kaidah metodologi standar Indonesia.\n${scopeNote}${outlineNote}${SITASI}${SITASI_KUTIP}`,
     bab4: `${struktur4}${target4}${tabulasiNote}${base}${ref}\nGunakan tabel Markdown bila perlu.\n${scopeNote}${outlineNote}${SITASI}${SITASI_KUTIP}`,
     bab5: `${struktur5}${target5}${base}${ref}\n${scopeNote}${outlineNote}${SITASI}${SITASI_BAB5}`,
-    lampiran: `Susun LAMPIRAN ${p.jenis === 'disertasi' ? 'disertasi' : (p.jenis === 'tesis' || p.jenis === 'tesis_tridinanti') ? 'tesis' : 'skripsi'} (bab penunjang setelah Bab V).\n${targetL}${base}${ref}\n${strukturL}${kisiKonteks ? `KONTEKS WAJIB — KISI-KISI DARI BAB 3.3 (jumlah butir & kode item di Lampiran 6.1 WAJIB persis mengikuti indikator di sini):\n${kisiKonteks}\n` : ''}${strukturL ? '' : `Isinya diturunkan dari kajian pustaka dan metode artikelmu: ${p.metode === 'Kualitatif'
+    lampiran: `Susun LAMPIRAN ${p.jenis === 'disertasi' ? 'disertasi' : (p.jenis === 'tesis' || p.jenis === 'tesis_tridinanti' || isMmutp(p)) ? 'tesis' : 'skripsi'} (bab penunjang setelah Bab V).\n${targetL}${base}${ref}\n${strukturL}${kisiKonteks ? `KONTEKS WAJIB — KISI-KISI DARI BAB 3.3 (jumlah butir & kode item di Lampiran 6.1 WAJIB persis mengikuti indikator di sini):\n${kisiKonteks}\n` : ''}${strukturL ? '' : `Isinya diturunkan dari kajian pustaka dan metode artikelmu: ${p.metode === 'Kualitatif'
       ? 'kisi-kisi wawancara/pedoman wawancara, daftar informan, contoh transkrip, lembar observasi'
       : 'kisi-kisi kuisioner, daftar pernyataan per indikator skala Likert, contoh lembar jawaban responden'} serta Lembar Pernyataan/Afirasi. Susun per bagian bernomor 6.1, 6.2, dst. gunakan tabel Markdown bila membantu.\n`}${scopeNote}${outlineNote}${SITASI}${SITASI_KUTIP}`,
   };
@@ -1229,8 +1256,8 @@ router.post('/:id/front-matter', requireAuthOrKey, async (req: AuthRequest, res)
     // Kata pengantar harus MENYESUAIAI JENIS karya (skripsi/tesis/disertasi) —
     // temuan parity 11 Okt 2026: prompt lama selalu bilang "skripsi" untuk tesis.
     const jenis = String(p.jenis || 'skripsi').toLowerCase();
-    const kataJenis = jenis === 'disertasi' ? 'disertasi' : (jenis === 'tesis' || jenis === 'tesis_tridinanti') ? 'tesis' : 'skripsi';
-    const gelar = jenis === 'disertasi' ? 'Doktor (S3)' : (jenis === 'tesis' || jenis === 'tesis_tridinanti') ? 'Magister (S2)' : 'Sarjana (S1)';
+    const kataJenis = jenis === 'disertasi' ? 'disertasi' : (jenis === 'tesis' || jenis === 'tesis_tridinanti' || jenis === JENIS_MMUTP) ? 'tesis' : 'skripsi';
+    const gelar = jenis === 'disertasi' ? 'Doktor (S3)' : (jenis === 'tesis' || jenis === 'tesis_tridinanti' || jenis === JENIS_MMUTP) ? 'Magister (S2)' : 'Sarjana (S1)';
     const kata = await generateContent(
       `Susun KATA PENGANTAR ${kataJenis} 250-350 kata, formal Indonesia. ` +
       `Karya ilmiah ini ${kataJenis} — sebut "penulisan ${kataJenis}" atau "${kataJenis} ini", JANGAN memakai kata "skripsi". ` +
@@ -1499,7 +1526,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
     // di front matter (Kata Pengantar, Lembar Persetujuan dsb.) tak terpecah jadi
     // beberapa paragraf terpisah (temuan verifikasi).
     const judul = String(pr.judul || '').replace(/\s*\n\s*/g, ' ').trim();
-    const jenisSelected = (pr.jenis === 'tesis' || pr.jenis === 'tesis_tridinanti') ? 'Tesis' : pr.jenis === 'disertasi' ? 'Disertasi' : 'Skripsi';
+    const jenisSelected = (pr.jenis === 'tesis' || pr.jenis === 'tesis_tridinanti' || isMmutp(pr)) ? 'Tesis' : pr.jenis === 'disertasi' ? 'Disertasi' : 'Skripsi';
     const tahun = new Date().getFullYear();
     const nama = String(ident.nama || '');
     const nim = String(ident.nim || '');
