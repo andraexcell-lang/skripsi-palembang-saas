@@ -128,8 +128,11 @@ router.post('/midtrans/webhook', async (req, res) => {
     if ((transaction_status === 'capture' && fraud_status !== 'deny') || transaction_status === 'settlement') {
       const db = supabaseAdmin || supabaseAnon;
       const { data: trx } = await db.from('transactions').select('*').eq('status', `pending:${order_id}`).single();
-      if (trx && trx.status !== 'paid') {
-        await db.from('transactions').update({ status: 'paid' }).eq('id', trx.id);
+      // Nominal di notifikasi harus sama dengan transaksi kita; klaim lunas bersifat atomik
+      // (hanya satu webhook yang berhasil mengubah pending→paid) agar kredit tak ganda.
+      if (trx && Number(gross_amount) === Number(trx.amount)) {
+        const { data: klaim } = await db.from('transactions').update({ status: 'paid' }).eq('id', trx.id).eq('status', `pending:${order_id}`).select('id');
+        if (!klaim || !klaim.length) return res.json({ ok: true, already: true });
         await addCredits(trx.user_id, trx.credits, `billing:${trx.package_id}`, { orderId: order_id });
         await applyPlan(trx.user_id, trx.package_id);
         await grantCommission(trx.user_id, trx.id, trx.amount);

@@ -1,4 +1,4 @@
-import { createHash } from 'crypto';
+import { createHash, timingSafeEqual } from 'crypto';
 
 const SERVER_KEY = process.env.MIDTRANS_SERVER_KEY || '';
 const IS_PROD = (process.env.MIDTRANS_IS_PRODUCTION || 'false') === 'true';
@@ -24,6 +24,10 @@ export async function snapCharge(orderId: string, grossAmount: number, email: st
 }
 
 export function verifySignature(orderId: string, statusCode: string, grossAmount: string, signatureKey: string) {
-  const h = createHash('sha512').update(orderId + statusCode + grossAmount + SERVER_KEY).digest('hex');
-  return h === signatureKey;
+  // Tanpa server key, tanda tangan bisa dipalsukan siapa pun → tolak semua.
+  if (!SERVER_KEY || !signatureKey) return false;
+  const h = createHash('sha512').update(orderId + statusCode + grossAmount + SERVER_KEY).digest();
+  let b: Buffer;
+  try { b = Buffer.from(signatureKey, 'hex'); } catch { return false; }
+  return b.length === h.length && timingSafeEqual(h, b);
 }

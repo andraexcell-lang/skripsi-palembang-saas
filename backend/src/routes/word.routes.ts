@@ -2,9 +2,12 @@ import { Router } from 'express';
 import { createHash, randomBytes } from 'crypto';
 import { AuthRequest, requireAuth } from '../middleware/auth';
 import { supabaseAdmin, supabaseAnon } from '../config/supabase';
+import { batasLaju } from '../middleware/security';
 
 const router = Router();
 const db = () => supabaseAdmin || supabaseAnon;
+// Endpoint tanpa login: batasi laju per IP (cegah banjir baris & tebak kode).
+const bataPair = batasLaju({ maks: 30, menit: 5 });
 
 function newCode() {
   const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -15,7 +18,7 @@ function newCode() {
 }
 
 // Dipanggil plugin Word (tanpa login): minta kode pairing
-router.post('/pair/request', async (req, res) => {
+router.post('/pair/request', bataPair, async (req, res) => {
   try {
     const code = newCode();
     const { error } = await db().from('word_pairings').insert({ code, status: 'pending' });
@@ -26,7 +29,7 @@ router.post('/pair/request', async (req, res) => {
 });
 
 // Dipolling plugin: sudah disetujui? Kunci mentah hanya diberikan SEKALI.
-router.get('/pair/status', async (req, res) => {
+router.get('/pair/status', bataPair, async (req, res) => {
   try {
     const code = String(req.query.code || '').toUpperCase();
     const { data, error } = await db().from('word_pairings').select('*').eq('code', code).single();

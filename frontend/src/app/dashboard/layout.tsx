@@ -8,6 +8,7 @@ import CreditBadge from "@/components/CreditBadge";
 import { IcChat } from "@/components/EmptyState";
 import { useFitur, terapkanFlags, fiturNyala } from "@/lib/fitur";
 import { apiGet } from "@/lib/api";
+import { supabase } from "@/lib/supabase";
 
 const S = (d: string) => ({ viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, dangerouslySetInnerHTML: { __html: d } });
 const Icon = ({ d }: { d: string }) => <svg width="18" height="18" className="shrink-0" {...S(d)} />;
@@ -54,7 +55,31 @@ function Grup({ judul, dataFitur, children }: { judul: string; dataFitur?: strin
   );
 }
 
+/** Penjaga akses: token Supabase tersimpan di browser (localStorage), jadi pemeriksaan sisi-server
+ *  (middleware) tidak mungkin. Tanpa sesi → langsung ke /login dan kerangka dashboard TIDAK dirender
+ *  (data tetap dijaga backend lewat token; ini menutup akses ke tampilan tanpa login). */
 export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const [status, setStatus] = useState<'cek' | 'ok'>('cek');
+  useEffect(() => {
+    let batal = false;
+    const ke = () => {
+      const next = encodeURIComponent(window.location.pathname + window.location.search);
+      window.location.replace(`/login?next=${next}`);
+    };
+    supabase.auth.getSession().then(({ data }) => {
+      if (batal) return;
+      if (data.session) setStatus('ok'); else ke();
+    }).catch(() => { if (!batal) ke(); });
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, sesi) => { if (!sesi && !batal) ke(); });
+    return () => { batal = true; sub.subscription.unsubscribe(); };
+  }, []);
+  if (status !== 'ok') {
+    return <div className="flex h-screen items-center justify-center bg-bg-base text-sm text-text-muted">Memeriksa sesi…</div>;
+  }
+  return <DashboardShell>{children}</DashboardShell>;
+}
+
+function DashboardShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const flags = useFitur();
