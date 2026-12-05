@@ -1,5 +1,4 @@
 import express from 'express';
-import cors from 'cors';
 import dotenv from 'dotenv';
 import aiRoutes from './routes/ai.routes';
 import creditsRoutes from './routes/credits.routes';
@@ -13,6 +12,7 @@ import docsRoutes from './routes/docs.routes';
 import adminRoutes from './routes/admin.routes';
 import flagsRoutes from './routes/flags.routes';
 import { muatPengaturanModel } from './services/ai.service';
+import { headerAman, corsAman } from './middleware/security';
 
 dotenv.config();
 
@@ -27,7 +27,10 @@ const app = express();
 const port = process.env.PORT || 5000;
 
 // Header ringkasan wajib di-expose agar bisa dibaca frontend (CORS default menyembunyikan)
-app.use(cors({ exposedHeaders: ['X-Rapih-Ringkasan', 'X-Rapi-Stat', 'Content-Disposition'] }));
+app.disable('x-powered-by');
+app.set('trust proxy', 1); // di belakang proxy Railway: req.ip = IP klien asli
+app.use(headerAman);
+app.use(corsAman());
 app.use(express.json({ limit: '5mb' }));
 
 // Routes

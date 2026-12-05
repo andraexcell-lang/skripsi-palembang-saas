@@ -38,7 +38,8 @@ alter table public.credit_ledger enable row level security;
 alter table public.transactions enable row level security;
 
 drop policy if exists "own profile" on public.profiles;
-create policy "own profile" on public.profiles for all using (auth.uid() = id) with check (auth.uid() = id);
+drop policy if exists "own profile read" on public.profiles;
+create policy "own profile read" on public.profiles for select using (auth.uid() = id); -- baca saja; tulis hanya via backend (lihat migration_keamanan_rls.sql)
 
 drop policy if exists "own ledger" on public.credit_ledger;
 create policy "own ledger" on public.credit_ledger for select using (auth.uid() = user_id);

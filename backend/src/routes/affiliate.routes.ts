@@ -35,7 +35,10 @@ router.post('/attribute', requireAuth, async (req: AuthRequest, res) => {
     const { data: ref } = await d.from('profiles').select('id').eq('referral_code', String(code).toUpperCase()).single();
     if (!ref) return res.status(404).json({ error: 'Kode referral tidak dikenal' });
     if (ref.id === req.userId) return res.status(400).json({ error: 'Tidak bisa memakai kode sendiri' });
-    await d.from('profiles').update({ referred_by: ref.id }).eq('id', req.userId!);
+    // Hanya sekali: jangan izinkan pengalihan komisi dengan mengganti kode referral berulang.
+    const { data: me } = await d.from('profiles').select('referred_by').eq('id', req.userId!).single();
+    if (me?.referred_by) return res.json({ ok: true, already: true });
+    await d.from('profiles').update({ referred_by: ref.id }).eq('id', req.userId!).is('referred_by', null);
     res.json({ ok: true });
   } catch (e: any) { res.status(500).json({ error: e.message }); }
 });

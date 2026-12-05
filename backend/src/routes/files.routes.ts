@@ -6,6 +6,7 @@ import { requireAuthOrKey } from '../middleware/apiKey';
 import { consumeCredits, addCredits, FEATURE_COSTS } from '../services/credits.service';
 import { generateContent } from '../services/ai.service';
 import { crossrefTop } from './projects.routes';
+import { batasLaju } from '../middleware/security';
 
 const router = Router();
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 8 * 1024 * 1024 } });
@@ -599,7 +600,7 @@ router.post('/bjt', requireAuth, async (req: AuthRequest, res) => {
 });
 
 // Pencarian referensi nyata ber-DOI via OpenAlex (gratis, tanpa kredit, tanpa login)
-router.get('/referensi', async (req, res) => {
+router.get('/referensi', batasLaju({ maks: 30, menit: 1 }), async (req, res) => {
   try {
     const q = String(req.query.q || '');
     if (q.trim().length < 3) return res.status(400).json({ error: 'q minimal 3 karakter' });

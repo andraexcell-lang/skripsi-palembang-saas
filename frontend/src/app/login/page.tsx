@@ -18,7 +18,13 @@ export default function LoginPage() {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     setLoading(false);
     if (error) return setErr(error.message);
-    router.push('/dashboard');
+    // Kembali ke halaman asal bila ada ?next= — hanya path internal (cegah open redirect).
+    let tujuan = '/dashboard';
+    try {
+      const n = new URLSearchParams(window.location.search).get('next') || '';
+      if (n.startsWith('/') && !n.startsWith('//') && !n.includes('\\')) tujuan = n;
+    } catch { /* abaikan */ }
+    router.push(tujuan);
   }
 
   return (

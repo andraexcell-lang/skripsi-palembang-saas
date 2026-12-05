@@ -10,4 +10,7 @@ create table if not exists public.api_keys (
 
 alter table public.api_keys enable row level security;
 drop policy if exists "own keys" on public.api_keys;
-create policy "own keys" on public.api_keys for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists "own keys read" on public.api_keys;
+drop policy if exists "own keys delete" on public.api_keys;
+create policy "own keys read" on public.api_keys for select using (auth.uid() = user_id);
+create policy "own keys delete" on public.api_keys for delete using (auth.uid() = user_id);
