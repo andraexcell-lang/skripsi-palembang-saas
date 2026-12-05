@@ -122,7 +122,10 @@ export default function DashboardIndex() {
     router.push('/login');
   }
 
-  const doneCount = latest ? Object.keys(latest.content || {}).length : 0;
+  // Kunci berawalan "_" adalah metadata internal (mis. _refs daftar referensi) —
+  // jangan dihitung sebagai bab.
+  const kunciBab = (c: any) => Object.keys(c || {}).filter((k) => !k.startsWith('_'));
+  const doneCount = latest ? kunciBab(latest.content).length : 0;
   const pct = latest ? Math.round((doneCount / 5) * 100) : 0;
   const tampil = recent.filter((p) => (filter === 'semua' ? true : filter === 'artikel' ? isArtikel(p.jenis) : !isArtikel(p.jenis))).slice(0, 6);
   const paket = bal?.plan && bal.plan !== 'free' ? `Paket ${cap(bal.plan)}` : 'Paket Gratis';
@@ -380,7 +383,7 @@ export default function DashboardIndex() {
           <ul className="divide-y divide-border-subtle">
             {tampil.length === 0 && <li className="px-4 py-6 text-center text-sm text-text-muted">Belum ada proyek.</li>}
             {tampil.map((p: any) => {
-              const n = Object.keys(p.content || {}).length;
+              const n = Object.keys(p.content || {}).filter((k) => !k.startsWith('_')).length;
               const pc = Math.round((n / 5) * 100);
               const jenis = NAMA_JENIS[p.jenis] || cap(String(p.jenis || 'Skripsi'));
               const lvl = LEVEL[p.jenis] || 'S1';

@@ -543,6 +543,14 @@ export async function refsUntuk(p: any, n = 20): Promise<{ doi: string; title: s
   return out;
 }
 
+// Daftar referensi yang BENAR-BENAR dipakai saat generate (disimpan di content._refs).
+// Pemeriksa naskah memakainya agar temuan `kutipan_tak_dikenal` DETERMINISTIK — tidak
+// berubah tiap kali Crossref/OpenAlex mengembalikan hasil berbeda dari waktu ke waktu.
+export function refsTerpakai(p: any): any[] | null {
+  const r = (p?.content || {})._refs;
+  return Array.isArray(r) && r.length ? r : null;
+}
+
 // Buku teks NYATA (metodologi & teori umum) — wajib tahun ≥ 2022
 const BUKU_TEKS = `
 BUKU TEKS METODOLOGI & TEORI (HANYA UNTUK BAB III & BAB II):
@@ -616,7 +624,14 @@ export const bersihTeks = (t: string): string =>
     .replace(/\\sqrt\s*\{([^{}]*)\}/g, '√$1')
     .replace(/\\(?:left|right)\b\s*/g, '')
     .replace(/\\[()[\]]/g, '')
-    .replace(/\\([a-zA-Z]+)/g, (_m, w: string) => LATEX_HURUF[w] || ` ${w} `);
+    .replace(/\\([a-zA-Z]+)/g, (_m, w: string) => LATEX_HURUF[w] || ` ${w} `)
+    // Pangkas sitasi placeholder yang tidak menunjuk sumber nyata:
+    // "(Penulis, 2025)", "Penulis (2025)", "Menurut Peneliti (2024)," dan sejenisnya.
+    .replace(/\b(?:Menurut|menurut|Bagi|bagi)\s+(?:Penulis|Peneliti|Author|Nama)\s*\((?:19|20)\d\d[a-z]?\)\s*,?\s*/g, '')
+    .replace(/\b(?:Penulis|Peneliti|Author)\s*\((?:19|20)\d\d[a-z]?\)/g, '')
+    .replace(/\(\s*(?:Penulis|Peneliti|Author|Nama)\s*,?\s*(?:19|20)\d\d[a-z]?\s*\)/g, '')
+    .replace(/\s+([,.;:])/g, '$1')
+    .replace(/[ \t]{2,}/g, ' ');
 
 // Rapikan penomoran judul sub-bab (item 1): tiap tingkat berurutan 1,2,3… di bawah
 // induknya — memperbaiki nomor lompat, duplikat, dan anak yatim hasil tulis AI.
@@ -935,7 +950,7 @@ router.post('/:id/generate-bab', requireAuthOrKey, async (req: AuthRequest, res)
       if (e.code === 'INSUFFICIENT_CREDITS') return res.status(402).json({ error: e.message, remaining: e.remaining });
       throw e;
     }
-    const refs = await refsUntuk(p);
+    const refs = refsTerpakai(p) || (await refsUntuk(p));
     let text: string;
     try {
       text = normalisasiBab(await generateContent(babPrompt(bab, p, refs)));
@@ -944,7 +959,7 @@ router.post('/:id/generate-bab', requireAuthOrKey, async (req: AuthRequest, res)
       await addCredits(req.userId!, cost, `refund:${id}:${bab}-gagal`).catch(() => {});
       throw e;
     }
-    const content = { ...(p.content || {}), [bab]: text };
+    const content = { ...(p.content || {}), [bab]: text, _refs: refsTerpakai(p) || refs };
     await db().from('projects').update({ content, updated_at: new Date().toISOString() }).eq('id', id);
     res.json({ bab, text, refs });
   } catch (e: any) { res.status(500).json({ error: e.message }); }
@@ -996,7 +1011,7 @@ router.post('/:id/generate-bab-stream', requireAuthOrKey, async (req: AuthReques
       if (e.code === 'INSUFFICIENT_CREDITS') { send('error', { error: e.message }); return res.end(); }
       throw e;
     }
-    const refs = await refsUntuk(p);
+    const refs = refsTerpakai(p) || (await refsUntuk(p));
     let full = '';
     try {
       for await (const t of generateContentStream(babPrompt(bab, p, refs, ekstra) + extraStudi + extraArahan)) {
@@ -1045,7 +1060,7 @@ router.post('/:id/generate-bab-stream', requireAuthOrKey, async (req: AuthReques
     const dedup = buangBagianGanda(full);
     if (dedup.dibuang.length) { full = dedup.teks; send('ganti', { teks: bersihTeks(full), dibuang: dedup.dibuang }); }
     const teksAkhir = normalisasiBab(full);
-    const content = { ...(p.content || {}), [bab]: teksAkhir };
+    const content = { ...(p.content || {}), [bab]: teksAkhir, _refs: refsTerpakai(p) || refs };
     await db().from('projects').update({ content, updated_at: new Date().toISOString() }).eq('id', id);
     try { send('periksa', { temuan: periksaNaskah(masukanPeriksa(p, bab, teksAkhir, refs)) }); } catch { /* pemeriksa tak boleh menggagalkan generate */ }
     send('done', { cost });
@@ -1072,7 +1087,7 @@ router.get('/:id/periksa/:bab', requireAuthOrKey, async (req: AuthRequest, res) 
     if (!BAB_LIST.includes(bab)) return res.status(400).json({ error: 'bab tidak dikenal' });
     const { data: p, error } = await db().from('projects').select('*').eq('id', String(req.params.id)).eq('user_id', req.userId!).single();
     if (error || !p) return res.status(404).json({ error: 'Proyek tidak ditemukan' });
-    const refs = await refsUntuk(p);
+    const refs = refsTerpakai(p) || (await refsUntuk(p));
     res.json({ bab, temuan: periksaNaskah(masukanPeriksa(p, bab, String((p.content || {})[bab] || ''), refs)) });
   } catch (e: any) { res.status(500).json({ error: e.message }); }
 });

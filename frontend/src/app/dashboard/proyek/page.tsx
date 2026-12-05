@@ -54,7 +54,7 @@ export default function ProyekListPage() {
         {items.map((p: any) => (
           <Link key={p.id} href={`/dashboard/studio/${p.id}`} className="block bg-bg-surface border border-border-subtle rounded-xl p-4 hover:border-brand-primary">
             <div className="font-bold text-text-primary text-sm">{p.judul}</div>
-            <div className="text-xs text-text-secondary mt-1">{p.jenis} · {p.metode} · {Object.keys(p.content || {}).length}/5 bab</div>
+            <div className="text-xs text-text-secondary mt-1">{p.jenis} · {p.metode} · {Object.keys(p.content || {}).filter((k) => !k.startsWith('_')).length}/5 bab</div>
           </Link>
         ))}
       </div>
