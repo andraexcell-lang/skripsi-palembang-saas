@@ -83,7 +83,7 @@ export const berakhirUtuh = (teks: string): boolean => /[.!?:;)"”|\]]\s*$/.tes
 // Target panjang disetel ~70% dari spesifikasi awal agar realistis terhadap output
 // model (uji E2E 6 Des: Bab I 13.320 & Bab II 28.659 karakter tanpa spasi) sehingga
 // temuan `terlalu_pendek` muncul hanya bila benar-benar jauh di bawah.
-const TARGET_PANJANG_MMUTP: Record<string, number> = { bab1: 15000, bab2: 29000, bab3: 18000, bab4: 20000, bab5: 4500, lampiran: 6000 };
+const TARGET_PANJANG_MMUTP: Record<string, number> = { bab1: 13000, bab2: 29000, bab3: 18000, bab4: 20000, bab5: 4500, lampiran: 6000 };
 
 export type MasukanPeriksa = {
   bab: string;
@@ -96,6 +96,8 @@ export type MasukanPeriksa = {
   refs?: { authors?: string; year?: string; title?: string }[];
   /** Teks bebas berisi sumber yang sah (buku teks, sumber wajib) untuk pencocokan penulis+tahun. */
   sumberTambahan?: string;
+  /** Jumlah variabel penelitian (bila diketahui) untuk menghitung paragraf 1.1. */
+  jumlahVariabel?: number;
 };
 
 const POLA_KUTIP_KURUNG = /\(([A-Z][\p{L}'’.\- ]{1,60}?)(?:,| et al\.?| dan | & )[^()\n]{0,60}?((?:19|20)\d\d)[a-z]?\)/gu;
@@ -177,6 +179,23 @@ export function periksaNaskah(inp: MasukanPeriksa): Temuan[] {
       ).values(),
     ];
     if (asing.length) out.push({ kode: 'kutipan_tak_dikenal', tingkat: 'peringatan', pesan: `${asing.length} kutipan tidak cocok dengan daftar referensi/sumber yang diberikan (kemungkinan karangan model atau rujukan teori klasik) — verifikasi manual.`, contoh: asing.slice(0, 8) });
+  }
+
+  // 3b) Aturan penulisan Bab I/II (MMUTP): tanpa simbol variabel; 1.1 tanpa kata dimensi/indikator; jumlah paragraf 5+3n
+  if (inp.mmutp && (bab === 'bab1' || bab === 'bab2')) {
+    const tanpaGambar = teks.replace(/Gambar\s*2\.1[\s\S]*?(?:\n\s*\n|Sumber:[^\n]*)/i, ' ');
+    const sim = [...new Set((tanpaGambar.match(/(?<![\p{L}\p{N}])(?:X[1-9]?|Y|Z)(?![\p{L}\p{N}])/gu) || []))];
+    if (sim.length) out.push({ kode: 'simbol_variabel', tingkat: 'peringatan', pesan: `Bab I/II tidak boleh memakai simbol variabel (${sim.join(', ')}); tulis nama variabel sesuai judul.`, contoh: sim });
+  }
+  if (inp.mmutp && bab === 'bab1') {
+    const lb = bagian.find((b) => b.judul.startsWith('latar belakang'));
+    if (lb) {
+      const kata = (lb.teks.match(/\b(dimensi|indikator)\b/gi) || []).length;
+      if (kata) out.push({ kode: 'kata_terlarang_1_1', tingkat: 'peringatan', pesan: `Sub 1.1 memuat kata "dimensi/indikator" ${kata}×; seharusnya tidak ada.` });
+      const para = lb.teks.split(/\n\s*\n/).map((x) => x.trim()).filter((x) => x && !/^(?:#{1,6}\s|\*\*|\||Tabel\b|Sumber:|\d+\.\d+\s)/.test(x) && x.length > 150);
+      const nVar = inp.jumlahVariabel;
+      if (nVar && para.length !== 5 + 3 * nVar) out.push({ kode: 'jumlah_paragraf_1_1', tingkat: 'peringatan', pesan: `Sub 1.1 berisi ${para.length} paragraf; seharusnya ${5 + 3 * nVar} (5 + 3 × ${nVar} variabel).` });
+    }
   }
 
   // 4) Tabel wajib (MMUTP)

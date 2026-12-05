@@ -1078,6 +1078,7 @@ function masukanPeriksa(p: any, bab: string, teks: string, refs: any[]) {
     bab, teks, mmutp: isMmutp(p), refs,
     labelSub: ((varianFor(p)[bab] || { subs: [] }).subs || []).map((x: any) => x.label),
     sumberTambahan: `${BUKU_TEKS} ${wajib}`,
+    jumlahVariabel: (String((p.content || {}).bab2 || '').match(/^[#*\s]*\d+(?:\.\d+){2,}\s+Pengertian\b/gim) || []).length || undefined,
   };
 }
 

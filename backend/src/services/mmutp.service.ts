@@ -112,13 +112,14 @@ ATURAN KHUSUS TESIS S2 MMUTP (PLS-SEM) — WAJIB DIPATUHI DI SELURUH BAB:
 12. NAMA PENULIS SAMA: bila dua karya berpenulis sama/mirip, tulis nama lengkap atau inisial agar tidak tertukar (mis. "Z. Ghozali (2024)" untuk penelitian instansi, bukan "Ghozali" polos).
 13. IDENTITAS LAMPIRAN: pada tabel Laporan Turnitin, Penulis dan Institusi WAJIB diisi dari baris "Identitas" pada prompt (nama mahasiswa, Universitas, Program Studi); DILARANG memakai placeholder "[Nama Mahasiswa]" atau "[Nama Universitas]" bila identitas tersedia.
 14. SYARAT MINIMUM KESELURUHAN TESIS (wajib dipenuhi gabungan Bab I–IV): (a) Daftar Pustaka ≥ 60 sumber yang benar-benar dikutip; (b) ≥ 20 di antaranya BUKU; (c) analisis research gap memakai ≥ 15 penelitian terdahulu (Tabel Hasil Penelitian Relevan ≥ 15 baris, tiap baris dari daftar jurnal). Bab I memuat ≥ 8 buku + ≥ 8 jurnal; Bab II ≥ 5 jurnal + ≥ 5 buku per variabel. Gunakan SELURUH jurnal/buku yang tersedia secara merata; bila daftar yang diberikan kurang dari syarat, tulis jujur [PERLU SUMBER: …] — jangan mengarang agar jumlah terpenuhi.
+15. TULISAN BAB I & BAB II: JANGAN memakai simbol variabel (Y, Z, X1, X2, dst.) — selalu tulis NAMA variabel sesuai judul (kecuali di Gambar 2.1 Kerangka Berpikir). Di sub 1.1 JANGAN menulis kata "dimensi" maupun "indikator". Struktur mengikuti judul: berapa pun jumlah variabel (satu atau banyak), jumlah paragraf, hipotesis, dan sub variabel menyesuaikan.
 10. POPULASI & SAMPEL TANPA TABEL: tulis dalam paragraf (populasi total dan rincian per unit kerja, rumus & hitungan sampel, alokasi proporsional per unit dalam kalimat). Tidak ada Tabel sebaran populasi maupun Tabel alokasi sampel.
 `;
 
 /* ===================== TARGET KATA PER SUB (generate sub-bab) ===================== */
 
 export const KATA_MMUTP: Record<string, string> = {
-  latar_belakang: '900-1500',
+  latar_belakang: '1100-1500',
   identifikasi_masalah: '80-150',
   pembatasan_masalah: '80-150',
   rumusan_masalah: '120-260',
@@ -148,7 +149,15 @@ export const KATA_MMUTP: Record<string, string> = {
 
 export const PANDUAN_SUB_MMUTP: Record<string, string> = {
   latar_belakang:
-    `ALUR UMUM → KHUSUS (tulis dalam paragraf, bukan daftar), dengan jumlah kutipan: 8 kutipan BUKU + 4 kutipan JURNAL pada sub ini. Urutan: (1) peran strategis objek/instansi pada judul; (2) [OPSIONAL] Tabel 1.1 data empiris dan narasi tren — HANYA bila "Data awal penelitian" memuat angka bersumber, judul tabel di atas, "Sumber: ..." di bawah; bila tidak ada angka, lewati tabel; (3) fenomena Y — disusun dari DIMENSI/INDIKATOR Y (sumber 1 jurnal 2022–2026 dengan 2–6 dimensi) dan, BILA "Data awal penelitian" disediakan, temuan pra-survei pada data awal (bila tidak disediakan, tulis fenomena tanpa angka); (4) fenomena Z (bila ada), lalu tiap X — masing-masing disusun dari dimensi/indikatornya; (5) RESEARCH GAP dari penelitian terdahulu (hasil tidak konsisten, objek, atau mediasi yang belum diuji; mengacu pada jurnal di daftar referensi, tiap hipotesis minimal 3 jurnal); (6) paragraf penutup yang mengarah ke judul penelitian. Kutipan satu per satu, tidak ditumpuk. Dimensi/indikator yang dirujuk di sini dipakai persis sama di Bab II–III dan kuesioner.`,
+    `Tulis Latar Belakang sesuai JUDUL penelitian, mengalir UMUM → KHUSUS, seluruhnya PARAGRAF NARATIF (bukan daftar/poin). JUMLAH PARAGRAF mengikuti jumlah variabel pada judul: total = 5 + 3 × (jumlah variabel penelitian) paragraf (contoh 4 variabel — satu terikat, satu mediasi, dua bebas — = 17 paragraf). Setiap paragraf kira-kira 5 baris (± 60–80 kata), tanpa sub-judul. Susunan WAJIB berurutan:
+(1) 1 paragraf pembuka umum: manajemen sumber daya manusia (MSDM) dan peran strategisnya;
+(2) 1 paragraf profil objek penelitian (instansi/organisasi pada judul: peran, tugas pokok, kondisi kepegawaian — hanya fakta dari "Data awal penelitian"/judul, tanpa karangan angka);
+(3) 3 paragraf untuk variabel terikat: pengertian dan teori variabel, lalu fenomena di objek penelitian;
+(4) 3 paragraf untuk variabel mediasi/intervening (bila ada di judul): pengertian, hubungannya dengan variabel terikat sebagai faktor yang memengaruhinya, lalu fenomena;
+(5) 3 paragraf untuk TIAP variabel bebas, berurutan sesuai judul: pengertian, hubungannya dengan variabel lain, lalu fenomena;
+(6) 3 paragraf RESEARCH GAP: ketidakkonsistenan hasil penelitian terdahulu, objek/model yang belum diteliti, dan mediasi yang belum diuji — membahas minimal 15 penelitian terdahulu dari daftar referensi (tiap hipotesis minimal 3 jurnal), diakhiri kalimat yang mengarah ke judul penelitian.
+Pembahasan fenomena tiap variabel DISUSUN dari dimensi dan indikator variabel itu (1 sumber 2022–2026 yang memiliki 2–6 dimensi), tetapi di teks JANGAN menulis kata "dimensi" atau "indikator" — sebutkan langsung aspeknya dalam kalimat biasa. BILA "Data awal penelitian" disediakan boleh dipakai sebagai temuan pra-survei; bila tidak, tulis fenomena tanpa angka. Tabel 1.1 hanya bila data awal memuat angka bersumber.
+KUTIPAN: relevan dan kredibel, rentang tahun sesuai pilihan pengguna (bawaan 2022–2026), pada sub ini WAJIB minimal 8 BUKU + 8 JURNAL berbeda, satu per satu, tidak ditumpuk. Dimensi/indikator yang dirujuk dipakai persis sama di Bab II–III dan kuesioner.`,
   identifikasi_masalah:
     `LANGSUNG 1 kalimat pembuka ("Berdasarkan latar belakang di atas, masalah dalam penelitian ini dapat diidentifikasi sebagai berikut:") lalu 5–7 butir masalah bernomor yang spesifik, berangkat dari fenomena Bab I. DILARANG sitasi.`,
   pembatasan_masalah:
@@ -164,9 +173,9 @@ export const PANDUAN_SUB_MMUTP: Record<string, string> = {
   penelitian_terdahulu_naratif:
     `1 paragraf pengantar, lalu TABEL 2.1 "Hasil Penelitian Relevan" TEPAT 5 kolom "No | Peneliti, Tahun, dan Judul | Persamaan | Perbedaan | Hasil", memuat SELURUH jurnal pada daftar referensi (minimal 15 baris penelitian terdahulu dan minimal 3 jurnal untuk tiap hipotesis, 2022–2026). Kolom Persamaan = kesamaan variabel/metode; Perbedaan = perbedaan objek/variabel/metode; Hasil = temuan utama (arah dan signifikansi). Hanya jurnal yang ada pada daftar referensi. Judul tabel di atas, "Sumber:" di bawah. Tutup dengan 1–2 paragraf ringkas yang menegaskan research gap.`,
   kerangka_berpikir:
-    `Uraikan tiap jalur hubungan SATU PER SATU bernomor (sebanyak jalur pada aturan 2) dengan argumen teoretis (teori induk) dan dukungan jurnal pada tiap jalur. Akhiri dengan bagan teks terstruktur "Gambar 2.1 Kerangka Berpikir" (baris per kotak, hubungkan dengan →, sebut X, Z, Y sesuai judul) dan "Sumber: Diolah peneliti (Tahun)". Ini satu-satunya gambar pada proposal.`,
+    `Uraikan tiap jalur hubungan SATU PER SATU bernomor (sebanyak jalur pada aturan 2) dengan argumen teoretis (teori induk) dan dukungan jurnal pada tiap jalur. Akhiri dengan bagan teks terstruktur "Gambar 2.1 Kerangka Berpikir" (baris per kotak, hubungkan dengan →; ISI kotak dengan NAMA variabel sesuai judul — gambar ini satu-satunya tempat yang boleh memakai simbol variabel bila diperlukan) dan "Sumber: Diolah peneliti (Tahun)". Ini satu-satunya gambar pada proposal.`,
   hipotesis:
-    `Rumuskan SEMUA hipotesis kerja (H1 s.d. Hn sesuai aturan 2), masing-masing DIDAHULUI 1 paragraf sintesis teoretis dan dukungan 3 jurnal (atau sebanyak yang tersedia pada daftar referensi), lalu rumusan "Hn: X berpengaruh positif dan signifikan terhadap Y." Hipotesis mediasi: "Hn: X berpengaruh terhadap Y melalui Z sebagai variabel mediasi." Jumlah selaras dengan rumusan masalah dan tujuan.`,
+    `Rumuskan SEMUA hipotesis kerja (H1 s.d. Hn sesuai aturan 2), masing-masing DIDAHULUI 1 paragraf sintesis teoretis dan dukungan 3 jurnal (atau sebanyak yang tersedia pada daftar referensi), lalu rumusan memakai NAMA variabel, mis. "Hn: <Nama Variabel Bebas> berpengaruh positif dan signifikan terhadap <Nama Variabel Terikat>." Hipotesis mediasi: "Hn: <Nama Variabel Bebas> berpengaruh terhadap <Nama Variabel Terikat> melalui <Nama Variabel Mediasi> sebagai variabel mediasi." (tanpa simbol X/Y/Z) Jumlah selaras dengan rumusan masalah dan tujuan.`,
   jenis_desain_penelitian:
     `Pendekatan kuantitatif, jenis dan sifat penelitian (asosiatif/kausal, survei kuesioner), alasan memilih PLS-SEM pada model dengan variabel laten dan mediasi. Boleh bersitasi.`,
   lokasi_waktu_penelitian:
@@ -256,7 +265,7 @@ function bagianSub(bab: string): string {
 const SITASI_KUTIP_MMUTP = `Kutipan: (1) tulis dalam bahasa yang diminta; (2) bodynote sesuai gaya sitasi di setiap sub-bab yang memakai teori/temuan, SATU PER SATU (dilarang menumpuk sitasi ganda dalam satu tanda kurung); jurnal rentang 2022-2026 dari DAFTAR REFERENSI; (3) sub 1.2, 1.3, 1.4, 1.5, dan 1.6 DILARANG memakai sitasi; (4) DILARANG menulis sub-bagian/heading "Daftar Pustaka", "Referensi", "Rujukan", atau "Bibliografi" di dalam bab — seluruh karya yang disitasi dihimpun TERPUSAT pada Daftar Pustaka akhir oleh sistem; (5) jangan mengarang DOI/judul di luar daftar referensi.`;
 
 const TARGET: Record<string, string> = {
-  bab1: 'TARGET KEDALAMAN: total BAB I minimal 15.000 karakter; sub 1.1 minimal 8.500 karakter dengan 8 kutipan buku dan 4 kutipan jurnal.\n',
+  bab1: 'TARGET KEDALAMAN: total BAB I minimal 13.000 karakter; sub 1.1 terdiri dari 5 + 3×(jumlah variabel) paragraf (± 5 baris per paragraf) minimal 7.500 karakter dengan minimal 8 kutipan buku dan 8 kutipan jurnal.\n',
   bab2: 'TARGET KEDALAMAN: total BAB II minimal 29.000 karakter; sub 2.1 minimal 19.000 karakter — tiap variabel mendapat pengertian (5 jurnal + 5 buku), dimensi dan indikator; variabel Y juga faktor yang memengaruhi.\n',
   bab3: 'TARGET KEDALAMAN: total BAB III minimal 18.000 karakter; sub 3.5 (definisi operasional + kisi-kisi per variabel) dan 3.8 (teknik analisis) paling rinci.\n',
   bab4: 'TARGET KEDALAMAN: total BAB IV minimal 20.000 karakter; 4.1 minimal 10.500 karakter, 4.2 minimal 8.500 karakter (tiap hipotesis minimal 4 paragraf).\n',

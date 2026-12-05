@@ -88,5 +88,17 @@ cek('bab kosong → error', periksaNaskah({ bab: 'bab1', teks: ' ' })[0].kode ==
   if (!ok) gagal++;
 }
 
+// Aturan Bab I/II: simbol variabel, kata dimensi/indikator, jumlah paragraf 1.1
+{
+  const par = (n: number) => Array.from({ length: n }, (_, i) => `Paragraf ${i + 1} ` + 'kata '.repeat(40)).join('\n\n');
+  const bagus = periksaNaskah({ bab: 'bab1', teks: `1.1 Latar Belakang\n\n${par(8)}\n\n1.2 Identifikasi Masalah\n\nx`, mmutp: true, jumlahVariabel: 1 } as any);
+  const buruk = periksaNaskah({ bab: 'bab1', teks: `1.1 Latar Belakang\n\n${par(3)} Variabel X1 memengaruhi Y melalui Z dengan dimensi dan indikator.\n\n1.2 Identifikasi Masalah\n\nx`, mmutp: true, jumlahVariabel: 4 } as any);
+  const kode = (r: any[]) => r.map((x) => x.kode);
+  const ok = !kode(bagus).some((k) => ['simbol_variabel', 'kata_terlarang_1_1', 'jumlah_paragraf_1_1'].includes(k))
+    && ['simbol_variabel', 'kata_terlarang_1_1', 'jumlah_paragraf_1_1'].every((k) => kode(buruk).includes(k));
+  console.log(ok ? 'OK   aturan Bab I (simbol, dimensi/indikator, paragraf)' : 'GAGAL aturan Bab I', kode(bagus), kode(buruk));
+  if (!ok) gagal++;
+}
+
 console.log(gagal ? `\n${gagal} uji GAGAL` : '\nSemua uji pemeriksa lolos');
 process.exit(gagal ? 1 : 0);
