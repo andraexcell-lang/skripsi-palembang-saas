@@ -976,6 +976,12 @@ router.post('/:id/generate-bab-stream', requireAuthOrKey, async (req: AuthReques
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
+    // Buka aliran segera + denyut tiap 10 detik. Tanpa ini, proxy (Cloudflare
+    // Tunnel) memutus koneksi pada 100 detik saat model masih menulis.
+    res.flushHeaders?.();
+    const denyut = setInterval(() => { try { res.write(': menunggu\n\n'); } catch { } }, 10000);
+    res.on('close', () => clearInterval(denyut));
+    res.on('finish', () => clearInterval(denyut));
     const send = (ev: string, data: any) => res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`);
     if ((p.content || {})[bab] && !force) {
       send('cached', true);
@@ -1018,7 +1024,15 @@ router.post('/:id/generate-bab-stream', requireAuthOrKey, async (req: AuthReques
       const ekor = full.split(/\s+/).slice(-40).join(' ');
       const sudah = (full.match(/^\d+\.\d+\s+\S.*$/gm) || []).map((x) => x.trim());
       send('lanjut', { lanjut: lanjut + 1, targetChars: full.length });
-      const sambung = await generateContent(babPrompt(bab, p, refs, ekstra) + `\n\n=== LANJUTAN (ABAIKAN instruksi "susun bab penuh" di atas) ===\nTeks bab di atas SUDAH ditulis sebagian dan terpotong. DILARANG menulis ulang bab dari awal dan DILARANG mengulang judul sub-bab yang sudah ada: ${sudah.join(' | ') || '(belum ada)'}.\nLANJUTKAN langsung dari kalimat terakhir berikut (tanpa pembuka), selesaikan sub-bab yang terpotong, lalu tulis HANYA sub-bab yang belum ada, dengan tetap mengikuti struktur/target kedalaman di atas:\n...${ekor}\n`, 2).catch(() => '');
+      const promptLanjut = babPrompt(bab, p, refs, ekstra) + `\n\n=== LANJUTAN (ABAIKAN instruksi "susun bab penuh" di atas) ===\nTeks bab di atas SUDAH ditulis sebagian dan terpotong. DILARANG menulis ulang bab dari awal dan DILARANG mengulang judul sub-bab yang sudah ada: ${sudah.join(' | ') || '(belum ada)'}.\nLANJUTKAN langsung dari kalimat terakhir berikut (tanpa pembuka), selesaikan sub-bab yang terpotong, lalu tulis HANYA sub-bab yang belum ada, dengan tetap mengikuti struktur/target kedalaman di atas:\n...${ekor}\n`;
+      // Lewat jalur STREAM (bukan generateContent) supaya tidak kena batas 100
+      // detik Cloudflare saat menyambung bab panjang.
+      let sambung = '';
+      try {
+        for await (const t of generateContentStream(promptLanjut)) {
+          sambung += t;
+        }
+      } catch { sambung = ''; }
       if (!sambung || sambung.trim().length < 50) break;
       lanjut++;
       const gabung = gabungSambungan(full, bersihTeks(String(sambung)));
@@ -1368,6 +1382,12 @@ router.post('/:id/generate-subbab-stream', requireAuthOrKey, async (req: AuthReq
     res.setHeader('Content-Type', 'text/event-stream');
     res.setHeader('Cache-Control', 'no-cache');
     res.setHeader('Connection', 'keep-alive');
+    // Buka aliran segera + denyut tiap 10 detik. Tanpa ini, proxy (Cloudflare
+    // Tunnel) memutus koneksi pada 100 detik saat model masih menulis.
+    res.flushHeaders?.();
+    const denyut = setInterval(() => { try { res.write(': menunggu\n\n'); } catch { } }, 10000);
+    res.on('close', () => clearInterval(denyut));
+    res.on('finish', () => clearInterval(denyut));
     const send = (ev: string, data: any) => res.write(`event: ${ev}\ndata: ${JSON.stringify(data)}\n\n`);
     if ((p.content || {})[key] && !force) {
       send('Cached', true);
