@@ -66,3 +66,12 @@ cek('bab kosong → error', periksaNaskah({ bab: 'bab1', teks: ' ' })[0].kode ==
 
 console.log(gagal ? `\n${gagal} uji GAGAL` : '\nSemua uji pemeriksa lolos');
 process.exit(gagal ? 1 : 0);
+
+// Kutipan harus cocok dalam SATU entri referensi (regresi: Ghozali 2023 vs karya lain bertahun 2023)
+{
+  const r = periksaNaskah({ bab: 'bab3', teks: '3.1 Desain\n\nPenelitian ini memakai PLS-SEM (Hair et al., 2023) dan (Ghozali, 2023).', mmutp: true,
+    refs: [{ authors: 'Zein Ghozali', year: 2024 }, { authors: 'Pritama, Rezilian', year: 2023 }] } as any);
+  const t = r.find((x: any) => x.kode === 'kutipan_tak_dikenal');
+  console.log(t && t.contoh.length === 2 ? 'OK silang-entri ditolak' : 'GAGAL silang-entri', t && t.contoh);
+  if (!t || t.contoh.length !== 2) process.exit(1);
+}
