@@ -26,7 +26,7 @@ export default function LabRevisiPage() {
 
   useEffect(() => {
     const p = proyek.find((x) => x.id === pid);
-    const keys = Object.keys(p?.content || {});
+    const keys = Object.keys(p?.content || {}).filter((k) => !k.startsWith('_'));
     if (keys.length && !keys.includes(babKey)) setBabKey(keys[0]);
     if (!keys.length) setBabKey("");
   }, [pid, proyek]);
@@ -155,7 +155,7 @@ export default function LabRevisiPage() {
                 <div>
                   <label className="block font-bold text-text-primary text-sm mb-2">Bagian</label>
                   <select value={babKey} onChange={(e) => setBabKey(e.target.value)} className="w-full bg-bg-base border border-border-strong rounded-lg p-3 text-sm text-text-primary">
-                    {Object.keys((proyek.find((x) => x.id === pid)?.content) || {}).map((k) => <option key={k} value={k}>{k}</option>)}
+                    {Object.keys((proyek.find((x) => x.id === pid)?.content) || {}).filter((k) => !k.startsWith('_')).map((k) => <option key={k} value={k}>{k}</option>)}
                   </select>
                 </div>
               </div>
