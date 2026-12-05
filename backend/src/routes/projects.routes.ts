@@ -676,7 +676,7 @@ export function babPrompt(bab: string, p: any, refs: { doi: string; title: strin
   const fenomena = p.fetch_fenomena && bab === 'bab1'
     ? `Sertakan tabel fenomena di latar belakang (angka/fakta + sumber + tahun). Bila topik sangat lokal tanpa data daring, tulis apa adanya tanpa mengarang.\n` : '';
   const wajib = Array.isArray(p.custom_sources) && p.custom_sources.length
-    ? `SUMBER WAJIB (arahan pembimbing — harus disitasi bila relevan, masuk Daftar Pustaka):\n${p.custom_sources.map((s: any, i: number) => `${i + 1}. ${s.name}: ${String(s.text || '').slice(0, 800)}`).join('\n')}\n` : '';
+    ? `SUMBER WAJIB (arahan pembimbing — harus disitasi bila relevan, masuk Daftar Pustaka):\n${p.custom_sources.map((s: any, i: number) => `${i + 1}. ${s.name}: ${String(s.text || '').slice(0, isMmutp(p) ? 3000 : 800)}`).join('\n')}\n` : '';
   // --- Struktur baku per metode + overlay jenis (paritas mantrariset) ---
   const v = varianFor(p);
   const vk = varianMetode(p?.metode);
@@ -908,7 +908,7 @@ router.post('/', requireAuthOrKey, async (req: AuthRequest, res) => {
     if (logo) ident.logo = String(logo).slice(0, 500000);
     const { data, error } = await db().from('projects').insert({ user_id: req.userId!, judul, jenis, metode, tahap, identitas: ident,
       citation_style, language, min_year, ref_origin, ref_scope, initial_data, custom_outline, fetch_fenomena,
-      custom_sources: Array.isArray(custom_sources) ? custom_sources.slice(0, 10) : [] }).select().single();
+      custom_sources: Array.isArray(custom_sources) ? custom_sources.slice(0, jenis === JENIS_MMUTP ? 30 : 10) : [] }).select().single();
     if (error) throw new Error(error.message);
     res.json({ item: data });
   } catch (e: any) { res.status(500).json({ error: e.message }); }
@@ -1043,7 +1043,7 @@ router.post('/:id/generate-bab-stream', requireAuthOrKey, async (req: AuthReques
 
 /** Bahan pemeriksa naskah: label sub-bab, referensi, dan sumber sah tambahan (buku teks + sumber wajib). */
 function masukanPeriksa(p: any, bab: string, teks: string, refs: any[]) {
-  const wajib = Array.isArray(p.custom_sources) ? p.custom_sources.map((x: any) => `${x.name || ''} ${String(x.text || '').slice(0, 800)}`).join(' ') : '';
+  const wajib = Array.isArray(p.custom_sources) ? p.custom_sources.map((x: any) => `${x.name || ''} ${String(x.text || '').slice(0, isMmutp(p) ? 3000 : 800)}`).join(' ') : '';
   return {
     bab, teks, mmutp: isMmutp(p), refs,
     labelSub: ((varianFor(p)[bab] || { subs: [] }).subs || []).map((x: any) => x.label),
