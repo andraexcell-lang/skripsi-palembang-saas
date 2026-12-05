@@ -1,0 +1,42 @@
+# TUGAS OPENCODE 2 — Buku teks otomatis, Daftar Pustaka buku, Bab I 8 buku + 8 jurnal
+
+Lanjutan `docs/SERAH-TERIMA.md`. Baca dulu dokumen itu (aturan kerja, arsitektur, jenis MMUTP).
+Dasar kode: `main` setelah PR #9 ("MMUTP: sitasi Bab III, DP alfabet, identitas Lampiran 5, pemeriksa per-entri") di-merge. Jika belum, buat branch dari `perbaikan/sumber-bab3-dp-lampiran`. Kerja HANYA di repo `andraexcell-lang/skripsi-palembang-saas`, branch baru, jangan push ke `main` langsung.
+
+## Latar belakang (hasil evaluasi naskah MMUTP "Peran Motivasi Kerja ... Disdik OKI")
+- Bab II memuat 0 kutipan buku; 4 variabel hanya berisi `[PERLU SUMBER: 5 definisi buku ...]` karena Sumber wajib kosong.
+- Daftar Pustaka hanya berisi jurnal (Crossref + unggahan); buku dari Sumber wajib tidak pernah masuk.
+- Bab I hanya memuat jurnal; aturan baru: **8 buku + 8 jurnal**, semua bertahun 2022–2026 (teori klasik hanya disebut nama tanpa tahun).
+- Populasi/sampel (mis. 285 orang) berasal dari input user pada pilihan populasi sebelum Bab III dibuat — bukan karangan model. Jangan diubah.
+
+## ATURAN KERAS (anti-fabrikasi)
+1. DILARANG mengarang buku (penulis, tahun, judul, penerbit, ISBN). Setiap buku harus **terverifikasi** dari sumber nyata (katalog penerbit, Google Books, Perpusnas/ISBN, Scholar, toko buku resmi) lewat pencarian web.
+2. Simpan bukti: URL sumber verifikasi per buku. Tidak bisa diverifikasi → jangan dimasukkan; kemungkinan tersisa `[PERLU SUMBER]`.
+3. Hanya buku bertahun terbit 2022–2026 (cetakan/edisi baru yang benar-benar ada).
+4. Jangan menulis `sb_secret`/kunci apa pun ke file; jangan sentuh repo staging.
+
+## TUGAS A — "Cari buku teks otomatis" (penuhi 5 buku per variabel Bab II dan 8 buku Bab I)
+1. Endpoint baru `POST /api/projects/:id/cari-buku` (auth + cek kepemilikan proyek, rate limit). Input: judul proyek → variabel (X, Z, Y) dari `identitas`/parser variabel yang sudah ada.
+2. Untuk tiap variabel cari ≥ 5 kandidat buku (2022–2026) lewat sumber katalog yang bisa diakses backend (mis. Google Books API `volumes?q=intitle:...&orderBy=relevance`, Open Library; Crossref tidak cukup untuk buku). Pilih yang berbahasa/relevan, penerbit jelas.
+3. Hasil terstruktur: `{ penulis[], tahun, judul, penerbit, kota?, isbn?, url_verifikasi, variabel }`. Tampilkan di UI sebagai daftar bercentang agar user **menyetujui** sebelum disimpan (tidak otomatis).
+4. Simpan yang disetujui ke `custom_sources` (atau kolom baru `buku_teks jsonb` pada proyek — migrasi SQL di `backend/supabase/`, idempoten) dengan struktur di atas, bukan teks bebas.
+5. Kuota: batas `custom_sources` MMUTP saat ini 30 — pastikan 4 variabel × 5 + 8 untuk Bab I (≈ 28) muat; naikkan bila perlu.
+6. UI: tombol "Cari buku teks" pada halaman buat proyek / "Setelan Naskah" (belum ada; boleh dibuat minimal: edit sumber wajib setelah proyek dibuat).
+7. Jika API katalog tidak bisa diakses dari server, kembalikan pesan jelas dan sediakan impor manual (tempel daftar buku → parser).
+
+## TUGAS B — Buku masuk Daftar Pustaka
+1. Daftar Pustaka akhir (route generate docx MMUTP, sekitar `H(1, 'DAFTAR PUSTAKA')` di `projects.routes.ts`) harus menggabungkan: jurnal (refs) + **buku terstruktur** (Tugas A).
+2. Format buku APA 7: `Penulis, A. B., & Penulis, C. (Tahun). *Judul buku* (edisi). Penerbit.` Jurnal tetap format sekarang. Seragamkan format nama penulis (Nama Belakang, Inisial.) untuk SEMUA entri dan urutkan alfabet (sudah ada pengurutan di PR #9 — perluas agar memakai nama belakang).
+3. Hanya masukkan buku yang **benar-benar dikutip** di naskah (cocokkan nama belakang + tahun per entri; pakai logika `cocok()` di `pemeriksa.service.ts`) agar DP tidak berisi buku yang tak dipakai; tampilkan peringatan untuk kutipan tanpa entri DP.
+4. Tes baru di `backend/tests/` (daftar pustaka: urut alfabet, buku+jurnal tergabung, buku tak dikutip tidak masuk, format APA).
+
+## TUGAS C — Bab I: wajib 8 buku + 8 jurnal
+1. Ubah spesifikasi di `backend/src/services/mmutp.service.ts` (panduan `latar_belakang`, `ATURAN_MMUTP`, dan teks "Bab I 6 sub (8 buku+4 jurnal)") menjadi **8 buku + 8 jurnal** (total ≥ 16 kutipan berbeda), sitasi satu per satu, kecuali sub 1.2–1.6 yang tanpa sitasi.
+2. Prompt Bab I harus menyertakan daftar buku terstruktur (Tugas A) dan daftar jurnal (refs); model hanya boleh mengutip dari keduanya.
+3. `pemeriksa.service.ts`: untuk `bab1` ubah ambang `kutipan_kurang` dari 8 menjadi 16 kutipan unik, dan tambah temuan baru `buku_kurang` / `jurnal_kurang` (klasifikasi kutipan berdasarkan apakah entri sah berasal dari buku atau jurnal). Perbarui `docs/JENIS-TESIS-MMUTP-PLS.md`.
+4. Bab II tetap 5 jurnal + 5 buku per variabel; pemeriksa menghitung per variabel bila memungkinkan.
+
+## Pengujian & penyerahan
+- `cd backend && npx tsc --noEmit && npm test` harus lolos; tambahkan tes baru ke script `test`.
+- E2E manual (di PC user): proyek MMUTP judul PALI (Budaya Kerja Digital, Beban Kerja Berlebih → Kinerja ASN via Motivasi Kerja, Setda Kabupaten PALI; Nama MUHAMMAD ARBI SYAPUTRA, NPM 255541040): cari buku → setujui → generate Bab I, II, III, Lampiran → buka panel pemeriksa → unduh .docx. Harapan: Bab I ≥ 8 buku + 8 jurnal; Bab II 5+5 per variabel tanpa `[PERLU SUMBER]`; Bab III tanpa sitasi di luar daftar; DP urut alfabet berisi buku + jurnal; Lampiran 5 berisi nama & kampus.
+- Buka PR ke `main` dengan ringkasan, daftar file, dan hasil tes. Jangan merge sendiri.
