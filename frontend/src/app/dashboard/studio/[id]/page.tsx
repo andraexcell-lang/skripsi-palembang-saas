@@ -1,6 +1,7 @@
 'use client';
 import { use, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import PemeriksaNaskah from '@/components/PemeriksaNaskah';
 import { apiGet, apiPost, apiPatch, apiPostStream, apiUpload, apiDelete, apiDownloadPptx, isInsufficientCredits } from '@/lib/api';
 
 const BABS = [
@@ -1137,6 +1138,7 @@ export default function StudioWorkspace({ params }: { params: Promise<{ id: stri
         <div className="mx-auto w-full max-w-3xl space-y-4 p-4 lg:p-8">
           {err && <p className="text-sm text-accent-red">{err}</p>}
           {pesan && <p className="text-sm text-emerald-600 dark:text-emerald-400">{pesan}</p>}
+          {['bab1', 'bab2', 'bab3', 'bab4', 'bab5', 'lampiran'].includes(active) && <PemeriksaNaskah id={id} bab={active} ada={!!proyek?.content?.[active]} sibuk={loading} />}
         {needsTopup && (
           <div className="bg-accent-red/10 border border-accent-red/30 rounded-lg p-4 text-sm text-text-primary flex items-center justify-between gap-3">
             <span>Kredit habis. Top-up untuk lanjut generate.</span>

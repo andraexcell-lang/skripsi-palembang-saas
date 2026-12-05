@@ -1,0 +1,57 @@
+/** Uji pemeriksa naskah & anti-duplikasi. Jalankan: npx tsx tests/pemeriksa.test.ts */
+import { buangBagianGanda, gabungSambungan, strukturLengkap, berakhirUtuh, periksaNaskah } from '../src/services/pemeriksa.service';
+let gagal = 0;
+const cek = (n: string, ok: boolean, v?: unknown) => { console.log(`${ok ? 'OK  ' : 'GAGAL'} ${n}${v !== undefined ? ' -> ' + JSON.stringify(v) : ''}`); if (!ok) gagal++; };
+
+const subs = ['Latar Belakang', 'Identifikasi Masalah', 'Pembatasan Masalah', 'Perumusan Masalah', 'Tujuan Penelitian', 'Kegunaan Penelitian'];
+const salinan = (mulai: number, urut = subs) => urut.map((l, i) => `${1 + (mulai + i) / 100 >= 0 ? '1' : '1'}.${mulai + i} ${l}\n\nIsi ${l} yang cukup panjang. Kinerja pegawai penting (Arsuni, 2022).`).join('\n\n');
+
+// 1) Reproduksi kasus nyata: bab ditulis dua kali (1.1–1.6 lalu 1.7–1.12, judul sama)
+const dobel = salinan(1) + '\n\n' + salinan(7);
+const r = buangBagianGanda(dobel);
+cek('duplikasi: 6 sub ganda terdeteksi', r.dibuang.length === 6, r.dibuang.length);
+cek('duplikasi: hanya satu "Latar Belakang" tersisa', (r.teks.match(/Latar Belakang\n/g) || []).length === 1);
+cek('duplikasi: bab tanpa duplikat tidak diubah', buangBagianGanda(salinan(1)).teks === salinan(1));
+cek('heading ber-markdown tetap dikenali', buangBagianGanda('## 1.1 Latar Belakang\na\n\n**1.2 Latar Belakang**\nb').dibuang.length === 1);
+
+// 2) Sambungan yang menulis ulang bab tidak boleh ditempel
+const awal = salinan(1, subs.slice(0, 3));
+const sambungUlang = salinan(1, subs); // mengulang 1.1–1.3 lalu menambah 1.4–1.6
+const g = gabungSambungan(awal, sambungUlang);
+cek('sambung: bagian yang sudah ada tidak diulang', (g.match(/Latar Belakang\n/g) || []).length === 1 && g.includes('Tujuan Penelitian'));
+cek('sambung: lanjutan murni mengulang → tidak berubah', gabungSambungan(salinan(1), salinan(1)) === salinan(1));
+cek('sambung: lanjutan kalimat tanpa heading ditempel', gabungSambungan('kalimat awal', 'sambungan kalimat').endsWith('sambungan kalimat'));
+
+// 3) Deteksi terpotong vs utuh
+cek('struktur lengkap & berakhir utuh → tidak perlu disambung', strukturLengkap(salinan(1), subs) && berakhirUtuh(salinan(1)));
+cek('terpotong di tengah kalimat terdeteksi', !berakhirUtuh('Kinerja pegawai di sekretariat daerah dipengaruhi oleh'));
+cek('struktur belum lengkap terdeteksi', !strukturLengkap(salinan(1, subs.slice(0, 4)), subs));
+
+// 4) Pemeriksa (MMUTP)
+const refs = [{ authors: 'Arsuni, A.', year: '2022' }, { authors: 'Ismail, K., Maryadi, M., & Asri, A.', year: '2022' }];
+const bab1 = 'Data survei menunjukkan capaian rata-rata 70–78 dari 100 (Kementerian PANRB, 2024).\n' +
+  'Kinerja turun hingga 12% pada tahun lalu.\n' + 'Kinerja penting (Arsuni, 2022). Budaya kerja dibahas Ismail et al. (2022).\n' + dobel;
+const t = periksaNaskah({ bab: 'bab1', teks: bab1, mmutp: true, labelSub: subs, refs, sumberTambahan: '' });
+const kode = t.map((x) => x.kode);
+cek('pemeriksa: bagian ganda dilaporkan', kode.includes('bagian_ganda'));
+cek('pemeriksa: kutipan karangan (Kementerian PANRB) dilaporkan', t.find((x) => x.kode === 'kutipan_tak_dikenal')?.contoh?.some((c) => /Kementerian/.test(c)) === true);
+cek('pemeriksa: Arsuni & Ismail (ada di daftar) tidak dituduh', !t.find((x) => x.kode === 'kutipan_tak_dikenal')?.contoh?.some((c) => /Arsuni|Ismail/.test(c)));
+cek('pemeriksa: angka tanpa sumber dilaporkan', t.find((x) => x.kode === 'angka_tanpa_sumber')?.contoh?.some((c) => /12%/.test(c)) === true);
+cek('pemeriksa: kalimat berangka BER-kutipan tidak masuk angka_tanpa_sumber', !t.find((x) => x.kode === 'angka_tanpa_sumber')?.contoh?.some((c) => /70–78/.test(c)));
+cek('pemeriksa: kutipan kurang (<12) dilaporkan', kode.includes('kutipan_kurang'));
+cek('pemeriksa: terlalu pendek dilaporkan', kode.includes('terlalu_pendek'));
+
+const b2 = periksaNaskah({ bab: 'bab2', teks: '2.1 Kajian Teoritis\nisi (Arsuni, 2022).', mmutp: true, labelSub: ['Kajian Teoritis', 'Hasil Penelitian Lain yang Relevan'], refs });
+cek('pemeriksa: Bab II tanpa tabel penelitian relevan → error', b2.some((x) => x.kode === 'tabel_hilang'));
+cek('pemeriksa: sub-bab template hilang dilaporkan', b2.some((x) => x.kode === 'struktur_hilang'));
+const b5 = periksaNaskah({ bab: 'bab5', teks: '5.1 Simpulan\nHasil baik (Arsuni, 2022).', mmutp: true, labelSub: ['Simpulan'], refs });
+cek('pemeriksa: Bab V berkutipan → peringatan', b5.some((x) => x.kode === 'kutipan_bab5'));
+cek('pemeriksa: Daftar Pustaka dalam bab (MMUTP) dilaporkan', periksaNaskah({ bab: 'bab1', teks: '1.1 Latar Belakang\nx\n\nDaftar Pustaka Bab Ini\nArsuni', mmutp: true, labelSub: ['Latar Belakang'] }).some((x) => x.kode === 'daftar_pustaka_dalam_bab'));
+
+// 5) Jenis lain: tidak ada pemeriksaan khusus MMUTP
+const lain = periksaNaskah({ bab: 'bab1', teks: salinan(1), mmutp: false, refs });
+cek('jenis lain: tanpa temuan khusus MMUTP', !lain.some((x) => ['struktur_hilang', 'terlalu_pendek', 'kutipan_kurang', 'tabel_hilang'].includes(x.kode)));
+cek('bab kosong → error', periksaNaskah({ bab: 'bab1', teks: ' ' })[0].kode === 'kosong');
+
+console.log(gagal ? `\n${gagal} uji GAGAL` : '\nSemua uji pemeriksa lolos');
+process.exit(gagal ? 1 : 0);
