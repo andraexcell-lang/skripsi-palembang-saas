@@ -47,6 +47,17 @@ cek('pemeriksa: sub-bab template hilang dilaporkan', b2.some((x) => x.kode === '
 const b5 = periksaNaskah({ bab: 'bab5', teks: '5.1 Simpulan\nHasil baik (Arsuni, 2022).', mmutp: true, labelSub: ['Simpulan'], refs });
 cek('pemeriksa: Bab V berkutipan → peringatan', b5.some((x) => x.kode === 'kutipan_bab5'));
 cek('pemeriksa: Daftar Pustaka dalam bab (MMUTP) dilaporkan', periksaNaskah({ bab: 'bab1', teks: '1.1 Latar Belakang\nx\n\nDaftar Pustaka Bab Ini\nArsuni', mmutp: true, labelSub: ['Latar Belakang'] }).some((x) => x.kode === 'daftar_pustaka_dalam_bab'));
+const tSekunder = periksaNaskah({
+  bab: 'bab3',
+  teks: '3.8 Teknik Analisis Data\nUji mediasi (Kock, 2015 dalam Hair, Black, Babin, & Anderson, 2023).',
+  mmutp: true,
+  labelSub: ['Teknik Analisis Data'],
+  refs,
+  sumberTambahan: 'Hair, J. F., Black, W. C., Babin, B. J., & Anderson, R. E. (2023)',
+});
+cek('pemeriksa: sitasi sekunder "dalam" tidak dituduh karangan', !((tSekunder.find((x) => x.kode === 'kutipan_tak_dikenal')?.contoh || []).some((c) => /Kock/.test(c))));
+const tItem = periksaNaskah({ bab: 'bab1', teks: '1.1 Latar Belakang\nMencapai target realisasi program (KN06).', mmutp: true, labelSub: ['Latar Belakang'], refs });
+cek('pemeriksa: kode butir (KN06) bukan klaim angka', !((tItem.find((x) => x.kode === 'angka_tanpa_sumber')?.contoh || []).some((c) => /KN06/.test(c))));
 
 // 5) Jenis lain: tidak ada pemeriksaan khusus MMUTP
 const lain = periksaNaskah({ bab: 'bab1', teks: salinan(1), mmutp: false, refs });
