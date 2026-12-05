@@ -207,3 +207,52 @@ export function periksaNaskah(inp: MasukanPeriksa): Temuan[] {
 
   return out;
 }
+
+/* ===================== Syarat minimum tingkat PROYEK (MMUTP) ===================== */
+
+export const MINIMAL_MMUTP = { daftarPustaka: 60, buku: 20, researchGap: 15 } as const;
+
+export type RingkasanProyek = {
+  dikutip: number; jurnal: number; buku: number; tidakDikenal: number; penelitianTerdahulu: number;
+  tersediaRefs: number; tersediaBuku: number;
+  temuan: Temuan[];
+};
+
+/**
+ * Menghitung syarat minimum gabungan seluruh bab: Daftar Pustaka ≥ 60, buku ≥ 20, dan
+ * penelitian terdahulu/research gap ≥ 15 (baris Tabel "Hasil Penelitian Relevan").
+ * Hanya sitasi yang cocok (penulis+tahun pada SATU entri) dengan jurnal/buku yang diberikan
+ * yang dihitung — kutipan karangan model tidak menambah hitungan.
+ */
+export function periksaProyekMmutp(inp: {
+  naskah: Record<string, string>;
+  refs: { authors?: string; year?: string }[];
+  sumber: string[]; // satu elemen per sumber wajib/buku teks
+}): RingkasanProyek {
+  const jurnalEntri = inp.refs.map((r) => `${r.authors || ''} ${r.year || ''}`.toLowerCase());
+  const bukuEntri = inp.sumber.map((x) => String(x || '').toLowerCase());
+  const ada = (daftar: string[], k: { surname: string; tahun: string }) => daftar.some((e) => e.includes(k.surname) && e.includes(k.tahun));
+  const unik = new Map<string, 'jurnal' | 'buku' | 'asing'>();
+  for (const b of ['bab1', 'bab2', 'bab3', 'bab4']) {
+    for (const k of kutipan(String(inp.naskah[b] || ''))) {
+      const id = `${k.surname}|${k.tahun}`;
+      if (unik.get(id) && unik.get(id) !== 'asing') continue;
+      unik.set(id, ada(jurnalEntri, k) ? 'jurnal' : ada(bukuEntri, k) ? 'buku' : 'asing');
+    }
+  }
+  const hitung = (t: string) => [...unik.values()].filter((v) => v === t).length;
+  const jurnal = hitung('jurnal'), buku = hitung('buku'), tidakDikenal = hitung('asing');
+  const dikutip = jurnal + buku;
+
+  // Penelitian terdahulu = baris bernomor pada bagian "Hasil Penelitian Relevan/Terdahulu" Bab II
+  const bag = pecahBagian(String(inp.naskah.bab2 || '')).bagian.find((x) => /penelitian (relevan|terdahulu)/.test(x.judul));
+  const penelitianTerdahulu = bag ? (bag.teks.match(/^\s*\|\s*\d+\s*\|/gm) || []).length : 0;
+
+  const M = MINIMAL_MMUTP;
+  const temuan: Temuan[] = [];
+  if (dikutip < M.daftarPustaka) temuan.push({ kode: 'dp_kurang', tingkat: 'error', pesan: `Daftar Pustaka yang benar-benar dikutip ${dikutip} < minimal ${M.daftarPustaka} (jurnal ${jurnal}, buku ${buku}). Tambah sumber wajib/buku teks lalu buat ulang bab yang kurang kutipan.` });
+  if (buku < M.buku) temuan.push({ kode: 'buku_kurang', tingkat: 'error', pesan: `Buku yang dikutip ${buku} < minimal ${M.buku}. Isi Sumber wajib dengan buku teks terverifikasi (pengarang, tahun, judul, penerbit).` });
+  if (penelitianTerdahulu < M.researchGap) temuan.push({ kode: 'research_gap_kurang', tingkat: 'error', pesan: `Penelitian terdahulu pada tabel Hasil Penelitian Relevan ${penelitianTerdahulu} < minimal ${M.researchGap} untuk analisis research gap.` });
+  if (tidakDikenal) temuan.push({ kode: 'kutipan_tak_dikenal', tingkat: 'peringatan', pesan: `${tidakDikenal} kutipan tidak ada di jurnal/buku yang diberikan; tidak dihitung ke minimal.` });
+  return { dikutip, jurnal, buku, tidakDikenal, penelitianTerdahulu, tersediaRefs: inp.refs.length, tersediaBuku: inp.sumber.length, temuan };
+}

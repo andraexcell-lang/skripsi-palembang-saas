@@ -9,6 +9,10 @@ Dasar kode: `main` setelah PR #9 ("MMUTP: sitasi Bab III, DP alfabet, identitas 
 - Bab I hanya memuat jurnal; aturan baru: **8 buku + 8 jurnal**, semua bertahun 2022–2026 (teori klasik hanya disebut nama tanpa tahun).
 - Populasi/sampel (mis. 285 orang) berasal dari input user pada pilihan populasi sebelum Bab III dibuat — bukan karangan model. Jangan diubah.
 
+## SYARAT MINIMUM (ditegaskan user, sudah ada pemeriksanya)
+- Daftar Pustaka ≥ **60** sumber yang benar-benar dikutip; ≥ **20** di antaranya **buku**; analisis research gap ≥ **15** penelitian terdahulu (baris Tabel Hasil Penelitian Relevan).
+- Pemeriksa: `periksaProyekMmutp` + `GET /api/projects/:id/periksa-proyek` (kode `dp_kurang`, `buku_kurang`, `research_gap_kurang`). Tugas A harus mampu menghasilkan ≥ 20 buku terverifikasi; tampilkan hasil pemeriksa ini di UI Studio.
+
 ## ATURAN KERAS (anti-fabrikasi)
 1. DILARANG mengarang buku (penulis, tahun, judul, penerbit, ISBN). Setiap buku harus **terverifikasi** dari sumber nyata (katalog penerbit, Google Books, Perpusnas/ISBN, Scholar, toko buku resmi) lewat pencarian web.
 2. Simpan bukti: URL sumber verifikasi per buku. Tidak bisa diverifikasi → jangan dimasukkan; kemungkinan tersisa `[PERLU SUMBER]`.

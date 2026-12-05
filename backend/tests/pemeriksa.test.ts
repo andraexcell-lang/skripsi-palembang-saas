@@ -1,5 +1,5 @@
 /** Uji pemeriksa naskah & anti-duplikasi. Jalankan: npx tsx tests/pemeriksa.test.ts */
-import { buangBagianGanda, gabungSambungan, strukturLengkap, berakhirUtuh, periksaNaskah } from '../src/services/pemeriksa.service';
+import { buangBagianGanda, gabungSambungan, strukturLengkap, berakhirUtuh, periksaNaskah, periksaProyekMmutp } from '../src/services/pemeriksa.service';
 let gagal = 0;
 const cek = (n: string, ok: boolean, v?: unknown) => { console.log(`${ok ? 'OK  ' : 'GAGAL'} ${n}${v !== undefined ? ' -> ' + JSON.stringify(v) : ''}`); if (!ok) gagal++; };
 
@@ -71,6 +71,21 @@ cek('bab kosong → error', periksaNaskah({ bab: 'bab1', teks: ' ' })[0].kode ==
   const t = r.find((x: any) => x.kode === 'kutipan_tak_dikenal');
   console.log(t && t.contoh.length === 2 ? 'OK silang-entri ditolak' : 'GAGAL silang-entri', t && t.contoh);
   if (!t || t.contoh.length !== 2) gagal++;
+}
+
+// Syarat minimum proyek MMUTP (DP ≥ 60, buku ≥ 20, research gap ≥ 15)
+{
+  const tabel = Array.from({ length: 16 }, (_, i) => `| ${i + 1} | Peneliti | a | b | c |`).join('\n');
+  const r = periksaProyekMmutp({
+    naskah: { bab1: 'Isi (Rahma, 2023) dan (Fajar, 2024) serta Budi (2022).', bab2: `2.2 Hasil Penelitian Relevan\n${tabel}`, bab3: '', bab4: '' },
+    refs: [{ authors: 'Rahma', year: '2023' }, { authors: 'Fajar', year: '2024' }],
+    sumber: ['Budi 2022 Manajemen SDM Penerbit X'],
+  });
+  const ok = r.jurnal === 2 && r.buku === 1 && r.dikutip === 3 && r.penelitianTerdahulu === 16
+    && r.temuan.some((t) => t.kode === 'dp_kurang') && r.temuan.some((t) => t.kode === 'buku_kurang')
+    && !r.temuan.some((t) => t.kode === 'research_gap_kurang');
+  console.log(ok ? 'OK   syarat minimum proyek' : 'GAGAL syarat minimum proyek', JSON.stringify(r));
+  if (!ok) gagal++;
 }
 
 console.log(gagal ? `\n${gagal} uji GAGAL` : '\nSemua uji pemeriksa lolos');

@@ -6,7 +6,7 @@ import { requireAuthOrKey } from '../middleware/apiKey';
 import { supabaseAdmin, supabaseAnon } from '../config/supabase';
 import { consumeCredits, getBalance, FEATURE_COSTS } from '../services/credits.service';
 import { generateContent, generateContentStream } from '../services/ai.service';
-import { buangBagianGanda, gabungSambungan, strukturLengkap, berakhirUtuh, periksaNaskah } from '../services/pemeriksa.service';
+import { periksaProyekMmutp, buangBagianGanda, gabungSambungan, strukturLengkap, berakhirUtuh, periksaNaskah } from '../services/pemeriksa.service';
 import { JENIS_MMUTP, isMmutp, V_TESIS_MMUTP, panduanSubMmutp, buatPromptBabMmutp } from '../services/mmutp.service';
 
 const router = Router();
@@ -528,6 +528,7 @@ export async function refsUntuk(p: any, n = 20): Promise<{ doi: string; title: s
   const q = kataKunci(p.judul);
   const lang = p.ref_origin === 'id' || p.ref_origin === 'en' ? p.ref_origin : null;
   const minThn = p.min_year ?? 2022;
+  if (isMmutp(p)) n = Math.max(n, 50); // MMUTP: Daftar Pustaka ≥ 60 (jurnal ≥ ~40 + buku ≥ 20)
   const [cr, oa] = await Promise.all([
     crossrefTop(q, n, minThn),
     openalexTop(q, Math.max(4, Math.ceil(n / 2)), minThn, lang),
@@ -538,7 +539,7 @@ export async function refsUntuk(p: any, n = 20): Promise<{ doi: string; title: s
     const k = String(r.doi || r.title || '').toLowerCase();
     if (!k || seen.has(k)) continue;
     seen.add(k); out.push(r);
-    if (out.length >= 20) break;
+    if (out.length >= (isMmutp(p) ? 50 : 20)) break;
   }
   return out;
 }
@@ -1089,6 +1090,18 @@ router.get('/:id/periksa/:bab', requireAuthOrKey, async (req: AuthRequest, res) 
     if (error || !p) return res.status(404).json({ error: 'Proyek tidak ditemukan' });
     const refs = refsTerpakai(p) || (await refsUntuk(p));
     res.json({ bab, temuan: periksaNaskah(masukanPeriksa(p, bab, String((p.content || {})[bab] || ''), refs)) });
+  } catch (e: any) { res.status(500).json({ error: e.message }); }
+});
+
+// Syarat minimum tingkat proyek MMUTP: DP ≥ 60, buku ≥ 20, research gap ≥ 15 (tanpa AI, tanpa kredit)
+router.get('/:id/periksa-proyek', requireAuthOrKey, async (req: AuthRequest, res) => {
+  try {
+    const { data: p, error } = await db().from('projects').select('*').eq('id', String(req.params.id)).eq('user_id', req.userId!).single();
+    if (error || !p) return res.status(404).json({ error: 'Proyek tidak ditemukan' });
+    if (!isMmutp(p)) return res.status(400).json({ error: 'Hanya untuk jenis Tesis S2 MMUTP' });
+    const refs = refsTerpakai(p) || (await refsUntuk(p));
+    const sumber = (Array.isArray(p.custom_sources) ? p.custom_sources : []).map((x: any) => `${x.name || ''} ${String(x.text || '').slice(0, 3000)}`);
+    res.json(periksaProyekMmutp({ naskah: p.content || {}, refs, sumber: [...BUKU_TEKS.split('\n'), ...sumber] }));
   } catch (e: any) { res.status(500).json({ error: e.message }); }
 });
 
