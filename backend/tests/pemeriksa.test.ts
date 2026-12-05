@@ -38,7 +38,7 @@ cek('pemeriksa: kutipan karangan (Kementerian PANRB) dilaporkan', t.find((x) => 
 cek('pemeriksa: Arsuni & Ismail (ada di daftar) tidak dituduh', !t.find((x) => x.kode === 'kutipan_tak_dikenal')?.contoh?.some((c) => /Arsuni|Ismail/.test(c)));
 cek('pemeriksa: angka tanpa sumber dilaporkan', t.find((x) => x.kode === 'angka_tanpa_sumber')?.contoh?.some((c) => /12%/.test(c)) === true);
 cek('pemeriksa: kalimat berangka BER-kutipan tidak masuk angka_tanpa_sumber', !t.find((x) => x.kode === 'angka_tanpa_sumber')?.contoh?.some((c) => /70–78/.test(c)));
-cek('pemeriksa: kutipan kurang (<12) dilaporkan', kode.includes('kutipan_kurang'));
+cek('pemeriksa: kutipan kurang dilaporkan', kode.includes('kutipan_kurang'));
 cek('pemeriksa: terlalu pendek dilaporkan', kode.includes('terlalu_pendek'));
 
 const b2 = periksaNaskah({ bab: 'bab2', teks: '2.1 Kajian Teoritis\nisi (Arsuni, 2022).', mmutp: true, labelSub: ['Kajian Teoritis', 'Hasil Penelitian Lain yang Relevan'], refs });

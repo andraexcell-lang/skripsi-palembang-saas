@@ -522,9 +522,9 @@ export function kataKunci(judul: string): string {
 }
 
 // Referensi prompt: Crossref (DOI) + OpenAlex (venue + abstrak → ulasan pustaka
-// lebih berbobot karena model tahu isi artikelnya), digabung + dedupe, maks 12.
+// lebih berbobot karena model tahu isi artikelnya), digabung + dedupe, maks 20.
 // Default tahun minimum 2022 (rentang 2022-2026 relevan)
-export async function refsUntuk(p: any, n = 10): Promise<{ doi: string; title: string; authors: string; year: string; url: string; venue?: string; abstract?: string }[]> {
+export async function refsUntuk(p: any, n = 20): Promise<{ doi: string; title: string; authors: string; year: string; url: string; venue?: string; abstract?: string }[]> {
   const q = kataKunci(p.judul);
   const lang = p.ref_origin === 'id' || p.ref_origin === 'en' ? p.ref_origin : null;
   const minThn = p.min_year ?? 2022;
@@ -538,7 +538,7 @@ export async function refsUntuk(p: any, n = 10): Promise<{ doi: string; title: s
     const k = String(r.doi || r.title || '').toLowerCase();
     if (!k || seen.has(k)) continue;
     seen.add(k); out.push(r);
-    if (out.length >= 12) break;
+    if (out.length >= 20) break;
   }
   return out;
 }
