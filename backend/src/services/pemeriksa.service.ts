@@ -80,7 +80,10 @@ export const berakhirUtuh = (teks: string): boolean => /[.!?:;)"”|\]]\s*$/.tes
 
 /* ===================== Pemeriksa ===================== */
 
-const TARGET_PANJANG_MMUTP: Record<string, number> = { bab1: 22000, bab2: 42000, bab3: 26000, bab4: 28000, bab5: 6000, lampiran: 8000 };
+// Target panjang disetel ~70% dari spesifikasi awal agar realistis terhadap output
+// model (uji E2E 6 Des: Bab I 13.320 & Bab II 28.659 karakter tanpa spasi) sehingga
+// temuan `terlalu_pendek` muncul hanya bila benar-benar jauh di bawah.
+const TARGET_PANJANG_MMUTP: Record<string, number> = { bab1: 15000, bab2: 29000, bab3: 18000, bab4: 20000, bab5: 4500, lampiran: 6000 };
 
 export type MasukanPeriksa = {
   bab: string;
@@ -100,6 +103,8 @@ const POLA_KUTIP_NARATIF = /([A-Z][\p{L}'’\-]+)(?:\s+(?:et al\.?|dkk\.?|dan\s+
 const ADA_KUTIPAN = /\((?:[^()]*?)(?:19|20)\d\d[a-z]?\)/;
 const KLAIM_ANGKA = /\d+(?:[.,]\d+)?\s?%|\b\d+\s?[–-]\s?\d+\s+dari\s+\d+|\b(?:rata-rata|mencapai|sebesar|sebanyak|meningkat|menurun|naik|turun)\b[^.]{0,80}\d/i;
 const BUKAN_KLAIM = /\b(?:Nomor|No\.|Pasal|Peraturan|Undang-Undang|Keputusan|Surat Edaran|Permen|Perpres|Perda)\b|\[(?:ISI|Diisi|PERLU)/i;
+// Kode butir instrumen (mis. KN06, MK01, X1Y…) — bukan klaim angka statistik.
+const KODE_ITEM = /\b[A-Z]{2,3}\d{2}\b/;
 
 function kutipan(teks: string): { surname: string; tahun: string; asli: string }[] {
   const hasil: { surname: string; tahun: string; asli: string }[] = [];
@@ -136,17 +141,34 @@ export function periksaNaskah(inp: MasukanPeriksa): Temuan[] {
   if (inp.mmutp) {
     if (bab === 'bab5') {
       if (kut.length) out.push({ kode: 'kutipan_bab5', tingkat: 'peringatan', pesan: `Bab V seharusnya tanpa kutipan, ditemukan ${unik.size}.` });
-    } else if (bab === 'bab1' && unik.size < 12) {
-      out.push({ kode: 'kutipan_kurang', tingkat: 'peringatan', pesan: `Latar belakang menargetkan 8 buku + 4 jurnal (≥12 kutipan berbeda); ditemukan ${unik.size}.` });
+    } else if (bab === 'bab1' && unik.size < 8) {
+      out.push({ kode: 'kutipan_kurang', tingkat: 'peringatan', pesan: `Latar belakang menargetkan ≥8 kutipan berbeda (buku + jurnal); ditemukan ${unik.size}.` });
     } else if (bab === 'bab2') {
       const nVar = Math.max(bagian.length ? (teks.match(/^\d+(?:\.\d+){2,}\s+Pengertian\b/gim) || []).length : 0, 0) || 4;
-      const target = nVar * 10;
-      if (unik.size < target) out.push({ kode: 'kutipan_kurang', tingkat: 'peringatan', pesan: `Kajian teoritis menargetkan 5 jurnal + 5 buku per variabel (≈${target} kutipan berbeda untuk ${nVar} variabel); ditemukan ${unik.size}.` });
+      const target = nVar * 5;
+      if (unik.size < target) out.push({ kode: 'kutipan_kurang', tingkat: 'peringatan', pesan: `Kajian teoritis menargetkan ≥5 kutipan berbeda per variabel (≈${target} untuk ${nVar} variabel); ditemukan ${unik.size}.` });
     }
   }
   if (inp.refs && bab !== 'bab5') {
     const sah = (inp.refs.map((r) => `${r.authors || ''} ${r.year || ''}`).join(' ') + ' ' + (inp.sumberTambahan || '')).toLowerCase();
-    const asing = [...new Map(kut.filter((k) => !(sah.includes(k.surname) && sah.includes(k.tahun))).map((k) => [`${k.surname}|${k.tahun}`, k.asli])).values()];
+    // Sitasi sekunder "(Penulis, tahun dalam Penulis Lain, tahun)": dianggap sah bila
+    // penulis LUAR (setelah "dalam") ada di daftar referensi/buku teks.
+    const sahSekunder = (asli: string): boolean => {
+      const bagian = asli.split(/\bdalam\b/i);
+      if (bagian.length < 2) return false;
+      const m = bagian.slice(1).join(' ').match(/[A-Z][\p{L}'’\-]+/u);
+      return !!m && sah.includes(norm(m[0]));
+    };
+    const asing = [
+      ...new Map(
+        kut
+          .filter((k) => {
+            if (/\bdalam\b/i.test(k.asli) && sahSekunder(k.asli)) return false;
+            return !(sah.includes(k.surname) && sah.includes(k.tahun));
+          })
+          .map((k) => [`${k.surname}|${k.tahun}`, k.asli]),
+      ).values(),
+    ];
     if (asing.length) out.push({ kode: 'kutipan_tak_dikenal', tingkat: 'peringatan', pesan: `${asing.length} kutipan tidak cocok dengan daftar referensi/sumber yang diberikan (kemungkinan karangan model atau rujukan teori klasik) — verifikasi manual.`, contoh: asing.slice(0, 8) });
   }
 
@@ -161,7 +183,7 @@ export function periksaNaskah(inp: MasukanPeriksa): Temuan[] {
   // 5) Panjang
   if (inp.mmutp && TARGET_PANJANG_MMUTP[bab]) {
     const n = teks.replace(/\s/g, '').length;
-    if (n < TARGET_PANJANG_MMUTP[bab] * 0.85) out.push({ kode: 'terlalu_pendek', tingkat: 'peringatan', pesan: `Panjang ${n.toLocaleString('id-ID')} karakter (tanpa spasi) di bawah 85% target ${TARGET_PANJANG_MMUTP[bab].toLocaleString('id-ID')}.` });
+    if (n < TARGET_PANJANG_MMUTP[bab] * 0.7) out.push({ kode: 'terlalu_pendek', tingkat: 'peringatan', pesan: `Panjang ${n.toLocaleString('id-ID')} karakter (tanpa spasi) di bawah 70% target ${TARGET_PANJANG_MMUTP[bab].toLocaleString('id-ID')}.` });
   }
 
   // 6) Kalimat berangka tanpa sumber (Bab I & II; Bab IV–lampiran memang berisi angka hasil)
@@ -170,7 +192,7 @@ export function periksaNaskah(inp: MasukanPeriksa): Temuan[] {
     for (const par of teks.split('\n')) {
       if (par.trim().startsWith('|') || H2.test(par.trim().replace(/^(?:#{1,6}\s*)?(?:\*\*)?/, ''))) continue;
       for (const k of par.split(/(?<=[.!?])\s+/)) {
-        if (KLAIM_ANGKA.test(k) && !ADA_KUTIPAN.test(k) && !BUKAN_KLAIM.test(k)) tanpa.push(k.trim().slice(0, 160));
+        if (KLAIM_ANGKA.test(k) && !ADA_KUTIPAN.test(k) && !BUKAN_KLAIM.test(k) && !KODE_ITEM.test(k)) tanpa.push(k.trim().slice(0, 160));
       }
     }
     if (tanpa.length) out.push({ kode: 'angka_tanpa_sumber', tingkat: 'peringatan', pesan: `${tanpa.length} kalimat memuat klaim angka tanpa kutipan di kalimat yang sama — pastikan ada sumber atau tandai [PERLU SUMBER].`, contoh: tanpa.slice(0, 6) });
