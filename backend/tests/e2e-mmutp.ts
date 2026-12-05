@@ -14,6 +14,8 @@
  *   API_BASE        (default http://localhost:5056)
  *   SUMBER_UJI_DIR  (default <repo>/sumber-uji) — semua *.txt = satu buku per baris
  *   E2E_OUT_DIR     (default <backend>/e2e-out)
+ *   E2E_BABS        daftar bab dipisah koma (default "bab1,bab2"; proposal = bab1,bab2,bab3)
+ *   E2E_PROJECT_ID  lanjutkan proyek yang sudah ada (tak buat proyek baru)
  */
 import 'dotenv/config';
 import * as fs from 'node:fs';
@@ -23,6 +25,11 @@ import { createClient } from '@supabase/supabase-js';
 const API_BASE = (process.env.API_BASE || 'http://localhost:5056').replace(/\/+$/, '');
 const SUMBER_DIR = process.env.SUMBER_UJI_DIR || path.resolve(process.cwd(), '..', 'sumber-uji');
 const OUT_DIR = process.env.E2E_OUT_DIR || path.resolve(process.cwd(), 'e2e-out');
+const BABS = (process.env.E2E_BABS || 'bab1,bab2')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+const PROJECT_ID_LAMA = (process.env.E2E_PROJECT_ID || '').trim();
 
 const JUDUL =
   'PENGARUH BUDAYA KERJA DIGITAL DAN BEBAN KERJA BERLEBIH TERHADAP KINERJA ASN MELALUI MOTIVASI KERJA DI SEKRETARIAT DAERAH KABUPATEN PALI';
@@ -49,6 +56,25 @@ const BAB2_HARAP = [
   'kerangka berpikir',
   'hipotesis penelitian',
 ];
+const BAB3_HARAP = [
+  'desain penelitian',
+  'tempat dan waktu penelitian',
+  'populasi teknik sampling dan sampel',
+  'rancangan penelitian',
+  'definisi konseptual dan operasional variabel',
+  'skala pengukuran data',
+  'prosedur pengumpulan data',
+  'teknik analisis data',
+  'hipotesis statistik',
+];
+const LABEL_BAB: Record<string, string> = {
+  bab1: 'Bab I',
+  bab2: 'Bab II',
+  bab3: 'Bab III',
+  bab4: 'Bab IV',
+  bab5: 'Bab V',
+  lampiran: 'Lampiran',
+};
 
 /* ------------------------- util ------------------------- */
 
@@ -227,26 +253,32 @@ async function main() {
   );
 
   console.log('[4/6] Buat proyek…');
-  const rp = await fetch(`${API_BASE}/api/projects`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    body: JSON.stringify({
-      judul: JUDUL,
-      jenis: 'tesis_mmutp_pls',
-      metode: 'Kuantitatif',
-      tahap: 'proposal',
-      identitas: IDENTITAS,
-      custom_sources: sumber,
-    }),
-  });
-  const jp: any = await rp.json();
-  if (!rp.ok || !jp.item?.id) throw new Error('Buat proyek gagal: ' + JSON.stringify(jp).slice(0, 300));
-  const id: string = jp.item.id;
-  console.log('      proyek id =', id);
+  let id: string;
+  if (PROJECT_ID_LAMA) {
+    id = PROJECT_ID_LAMA;
+    console.log('      memakai proyek yang sudah ada (E2E_PROJECT_ID) =', id);
+  } else {
+    const rp = await fetch(`${API_BASE}/api/projects`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({
+        judul: JUDUL,
+        jenis: 'tesis_mmutp_pls',
+        metode: 'Kuantitatif',
+        tahap: 'proposal',
+        identitas: IDENTITAS,
+        custom_sources: sumber,
+      }),
+    });
+    const jp: any = await rp.json();
+    if (!rp.ok || !jp.item?.id) throw new Error('Buat proyek gagal: ' + JSON.stringify(jp).slice(0, 300));
+    id = jp.item.id;
+    console.log('      proyek id =', id);
+  }
 
-  const hasil: any = { id, judul: JUDUL, sumberUji: sumber.map((s) => s.name), API_BASE, mulai: new Date().toISOString() };
+  const hasil: any = { id, judul: JUDUL, sumberUji: sumber.map((s) => s.name), API_BASE, babs: BABS, mulai: new Date().toISOString() };
 
-  for (const bab of ['bab1', 'bab2'] as const) {
+  for (const bab of BABS) {
     console.log(`[5/6] Generate ${bab} (SSE)…`);
     const t0 = Date.now();
     const { teks, periksa, ev } = await streamBab(token, id, bab);
@@ -259,7 +291,7 @@ async function main() {
   console.log('[6/6] Ambil laporan pemeriksa (GET /periksa/:bab)…');
   const item = await (await fetch(`${API_BASE}/api/projects/${id}`, { headers: { Authorization: `Bearer ${token}` } })).json();
   const content = item?.item?.content || {};
-  for (const bab of ['bab1', 'bab2'] as const) {
+  for (const bab of BABS) {
     const per = await (
       await fetch(`${API_BASE}/api/projects/${id}/periksa/${bab}`, { headers: { Authorization: `Bearer ${token}` } })
     ).json();
@@ -287,31 +319,47 @@ async function main() {
   /* ------- ringkasan + evaluasi kriteria ------- */
   const cocokSemua = (subs: string[], harap: string[]) =>
     subs.length === harap.length && harap.every((h) => subs.some((s) => s === h || s.startsWith(h) || h.startsWith(s)));
-  const kode = (bab: string) => (hasil[bab].temuan || []).map((t: any) => t.kode);
-  const b1 = hasil.bab1;
-  const b2 = hasil.bab2;
+  const kode = (bab: string) => ((hasil[bab]?.temuan || []) as any[]).map((t) => t.kode);
+  const punya = (b: string) => BABS.includes(b);
 
-  const kriteria = {
-    'Bab I tepat 6 sub & sesuai template': cocokSemua(b1.subBab, BAB1_HARAP),
-    'Bab II tepat 4 sub & sesuai template': cocokSemua(b2.subBab, BAB2_HARAP),
-    'Tidak ada bagian_ganda': !kode('bab1').includes('bagian_ganda') && !kode('bab2').includes('bagian_ganda'),
-    'Tidak ada struktur_hilang': !kode('bab1').includes('struktur_hilang') && !kode('bab2').includes('struktur_hilang'),
-    'Rumusan = Tujuan = 7': b1.butirRumusan === 7 && b1.butirTujuan === 7,
-    'Tabel Hasil Penelitian Relevan ada di Bab II': !!b2.tabelPenelitianRelevan,
-    'Tidak ada kutipan_tak_dikenal': !kode('bab1').includes('kutipan_tak_dikenal') && !kode('bab2').includes('kutipan_tak_dikenal'),
-  };
+  const kriteria: Record<string, boolean> = {};
+  if (punya('bab1')) {
+    kriteria['Bab I tepat 6 sub & sesuai template'] = cocokSemua(hasil.bab1.subBab, BAB1_HARAP);
+    kriteria['Rumusan = Tujuan = 7'] = hasil.bab1.butirRumusan === 7 && hasil.bab1.butirTujuan === 7;
+  }
+  if (punya('bab2')) {
+    kriteria['Bab II tepat 4 sub & sesuai template'] = cocokSemua(hasil.bab2.subBab, BAB2_HARAP);
+    kriteria['Tabel Hasil Penelitian Relevan ada di Bab II'] = !!hasil.bab2.tabelPenelitianRelevan;
+  }
+  if (punya('bab3')) {
+    kriteria['Bab III tepat 9 sub & sesuai template'] = cocokSemua(hasil.bab3.subBab, BAB3_HARAP);
+    kriteria['Tabel kisi-kisi (dimensi/indikator) ada di Bab III'] = !kode('bab3').includes('tabel_hilang');
+  }
+  kriteria['Tidak ada bagian_ganda'] = BABS.every((b) => !kode(b).includes('bagian_ganda'));
+  kriteria['Tidak ada struktur_hilang'] = BABS.every((b) => !kode(b).includes('struktur_hilang'));
+  kriteria['Tidak ada kutipan_tak_dikenal'] = BABS.every((b) => !kode(b).includes('kutipan_tak_dikenal'));
 
   console.log('\n==================== LAPORAN RINGKAS ====================');
   console.log('Proyek id:', id);
+  console.log('Bab diuji:', BABS.join(', '));
   console.log('Sumber wajib:', sumber.length ? sumber.map((s) => s.name).join(', ') : '(tidak ada — uji tanpa sumber wajib)');
-  console.log('\n--- Bab I ---');
-  console.log('Sub-bab (' + b1.jumlahSubBab + '):', b1.subBab.join(' | '));
-  console.log('Kutipan unik:', b1.kutipanUnik, '| Butir rumusan:', b1.butirRumusan, '| Butir tujuan:', b1.butirTujuan);
-  console.log('Temuan pemeriksa:', kode('bab1').join(', ') || '(bersih)');
-  console.log('\n--- Bab II ---');
-  console.log('Sub-bab (' + b2.jumlahSubBab + '):', b2.subBab.join(' | '));
-  console.log('Kutipan unik:', b2.kutipanUnik, '| Tabel Penelitian Relevan:', b2.tabelPenelitianRelevan);
-  console.log('Temuan pemeriksa:', kode('bab2').join(', ') || '(bersih)');
+  for (const bab of BABS) {
+    const h = hasil[bab];
+    if (!h) continue;
+    console.log(`\n--- ${LABEL_BAB[bab] || bab} ---`);
+    console.log('Sub-bab (' + h.jumlahSubBab + '):', (h.subBab || []).join(' | '));
+    console.log(
+      'Kutipan unik:',
+      h.kutipanUnik,
+      '| Butir rumusan:',
+      h.butirRumusan,
+      '| Butir tujuan:',
+      h.butirTujuan,
+      '| Tabel Relevan:',
+      h.tabelPenelitianRelevan,
+    );
+    console.log('Temuan pemeriksa:', kode(bab).join(', ') || '(bersih)');
+  }
 
   console.log('\n--- EVALUASI KRITERIA ---');
   let lulus = true;
