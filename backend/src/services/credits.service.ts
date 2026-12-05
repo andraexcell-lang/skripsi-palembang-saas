@@ -37,7 +37,16 @@ export async function getBalance(userId: string) {
   return { credits: data.credits as number, plan: data.plan as string };
 }
 
+/** Fungsi SQL atomik belum dipasang (migration_kredit_atomik.sql)? → pakai jalur lama agar deploy tak putus. */
+const rpcBelumAda = (e: any) => !!e && (e.code === 'PGRST202' || e.code === '42883' || /could not find the function|does not exist/i.test(String(e.message || '')));
+
 export async function addCredits(userId: string, amount: number, ref: string, meta: any = {}) {
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin.rpc('add_credits_atomic', { p_user: userId, p_amount: amount, p_ref: ref, p_meta: meta });
+    if (!error) return data as number;
+    if (!rpcBelumAda(error)) throw new Error(error.message);
+  }
+  // Jalur cadangan (tidak atomik) — hanya sampai migrasi dijalankan.
   const bal = await getBalance(userId);
   const next = bal.credits + amount;
   const { error } = await db().from('profiles').update({ credits: next }).eq('id', userId);
@@ -59,6 +68,22 @@ export async function consumeCredits(userId: string, feature: string, ref = '', 
     err.remaining = bal.credits;
     throw err;
   }
+  if (supabaseAdmin) {
+    const { data, error } = await supabaseAdmin.rpc('consume_credits_atomic', { p_user: userId, p_cost: cost, p_ref: ref || `fitur:${feature}`, p_meta: { feature } });
+    if (!error) {
+      const row: any = Array.isArray(data) ? data[0] : data;
+      if (!row?.ok) {
+        const err: any = new Error(`Kredit kurang. Butuh ${cost}, sisa ${row?.remaining ?? 0}.`);
+        err.code = 'INSUFFICIENT_CREDITS';
+        err.cost = cost;
+        err.remaining = row?.remaining ?? 0;
+        throw err;
+      }
+      return { cost, remaining: row.remaining as number };
+    }
+    if (!rpcBelumAda(error)) throw new Error(error.message);
+  }
+  // Jalur cadangan (tidak atomik) — hanya sampai migrasi dijalankan.
   const next = bal.credits - cost;
   const { error } = await db().from('profiles').update({ credits: next }).eq('id', userId);
   if (error) throw new Error(error.message);
