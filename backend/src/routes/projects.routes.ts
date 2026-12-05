@@ -6,6 +6,7 @@ import { requireAuthOrKey } from '../middleware/apiKey';
 import { supabaseAdmin, supabaseAnon } from '../config/supabase';
 import { consumeCredits, getBalance, FEATURE_COSTS } from '../services/credits.service';
 import { generateContent, generateContentStream } from '../services/ai.service';
+import { buangBagianGanda, gabungSambungan, strukturLengkap, berakhirUtuh, periksaNaskah } from '../services/pemeriksa.service';
 import { JENIS_MMUTP, isMmutp, V_TESIS_MMUTP, panduanSubMmutp, buatPromptBabMmutp } from '../services/mmutp.service';
 
 const router = Router();
@@ -675,7 +676,7 @@ export function babPrompt(bab: string, p: any, refs: { doi: string; title: strin
   const fenomena = p.fetch_fenomena && bab === 'bab1'
     ? `Sertakan tabel fenomena di latar belakang (angka/fakta + sumber + tahun). Bila topik sangat lokal tanpa data daring, tulis apa adanya tanpa mengarang.\n` : '';
   const wajib = Array.isArray(p.custom_sources) && p.custom_sources.length
-    ? `SUMBER WAJIB (arahan pembimbing — harus disitasi bila relevan, masuk Daftar Pustaka):\n${p.custom_sources.map((s: any, i: number) => `${i + 1}. ${s.name}: ${String(s.text || '').slice(0, 800)}`).join('\n')}\n` : '';
+    ? `SUMBER WAJIB (arahan pembimbing — harus disitasi bila relevan, masuk Daftar Pustaka):\n${p.custom_sources.map((s: any, i: number) => `${i + 1}. ${s.name}: ${String(s.text || '').slice(0, isMmutp(p) ? 3000 : 800)}`).join('\n')}\n` : '';
   // --- Struktur baku per metode + overlay jenis (paritas mantrariset) ---
   const v = varianFor(p);
   const vk = varianMetode(p?.metode);
@@ -907,7 +908,7 @@ router.post('/', requireAuthOrKey, async (req: AuthRequest, res) => {
     if (logo) ident.logo = String(logo).slice(0, 500000);
     const { data, error } = await db().from('projects').insert({ user_id: req.userId!, judul, jenis, metode, tahap, identitas: ident,
       citation_style, language, min_year, ref_origin, ref_scope, initial_data, custom_outline, fetch_fenomena,
-      custom_sources: Array.isArray(custom_sources) ? custom_sources.slice(0, 10) : [] }).select().single();
+      custom_sources: Array.isArray(custom_sources) ? custom_sources.slice(0, jenis === JENIS_MMUTP ? 30 : 10) : [] }).select().single();
     if (error) throw new Error(error.message);
     res.json({ item: data });
   } catch (e: any) { res.status(500).json({ error: e.message }); }
@@ -1007,23 +1008,59 @@ router.post('/:id/generate-bab-stream', requireAuthOrKey, async (req: AuthReques
     // prompt → minta model MELANJUTKAN dari kalimat terakhir dan sambungkan,
     // hingga target (±5%) tercapai atau model menyerah (maks 4 sambungan).
     const targetChars = Number((babPrompt(bab, p, refs, ekstra).match(/minimal\s?([\d.,]+)\s?k[ae]rakter/)?.[1] || '').replace(/\D/g, '')) || 0;
+    const labelSub = ((varianFor(p)[bab] || { subs: [] }).subs || []).map((x: any) => x.label);
     let lanjut = 0;
-    while (targetChars > 0 && full.replace(/\s/g, '').length < targetChars * 0.95 && lanjut < 4) {
+    // Sambung HANYA bila bab benar-benar terpotong: struktur belum lengkap ATAU berhenti di tengah kalimat.
+    // Bab yang strukturnya lengkap dan berakhir utuh tidak disambung (dulu memicu penulisan ulang satu bab penuh).
+    const perluSambung = () => targetChars > 0 && full.replace(/\s/g, '').length < targetChars * 0.95
+      && !(strukturLengkap(full, labelSub) && berakhirUtuh(full));
+    while (perluSambung() && lanjut < 4) {
       const ekor = full.split(/\s+/).slice(-40).join(' ');
+      const sudah = (full.match(/^\d+\.\d+\s+\S.*$/gm) || []).map((x) => x.trim());
       send('lanjut', { lanjut: lanjut + 1, targetChars: full.length });
-      const sambung = await generateContent(babPrompt(bab, p, refs, ekstra) + `\n\n=== LANJUTAN ===\nTeks di atas belum selesai (terpotong). LANJUTKAN langsung dari kalimat terakhir berikut, JANGAN mengulang bagian sebelumnya, tetap ikuti seluruh struktur/target kedalaman di atas:\n...${ekor}\n`, 2).catch(() => '');
+      const sambung = await generateContent(babPrompt(bab, p, refs, ekstra) + `\n\n=== LANJUTAN (ABAIKAN instruksi "susun bab penuh" di atas) ===\nTeks bab di atas SUDAH ditulis sebagian dan terpotong. DILARANG menulis ulang bab dari awal dan DILARANG mengulang judul sub-bab yang sudah ada: ${sudah.join(' | ') || '(belum ada)'}.\nLANJUTKAN langsung dari kalimat terakhir berikut (tanpa pembuka), selesaikan sub-bab yang terpotong, lalu tulis HANYA sub-bab yang belum ada, dengan tetap mengikuti struktur/target kedalaman di atas:\n...${ekor}\n`, 2).catch(() => '');
       if (!sambung || sambung.trim().length < 50) break;
       lanjut++;
-      full += '\n\n' + sambung;
-      for (const w of String(sambung).split(/(\s+)/)) send('chunk', { t: bersihTeks(w) });
+      const gabung = gabungSambungan(full, bersihTeks(String(sambung)));
+      if (gabung === full) break; // lanjutan hanya mengulang bagian yang sudah ada
+      const tambahan = gabung.slice(full.length);
+      full = gabung;
+      for (const w of tambahan.split(/(\s+)/)) send('chunk', { t: w });
     }
-    const content = { ...(p.content || {}), [bab]: normalisasiBab(full) };
+    // Jaring pengaman terakhir: buang sub-bab tingkat-2 ganda bila masih lolos.
+    const dedup = buangBagianGanda(full);
+    if (dedup.dibuang.length) { full = dedup.teks; send('ganti', { teks: bersihTeks(full), dibuang: dedup.dibuang }); }
+    const teksAkhir = normalisasiBab(full);
+    const content = { ...(p.content || {}), [bab]: teksAkhir };
     await db().from('projects').update({ content, updated_at: new Date().toISOString() }).eq('id', id);
+    try { send('periksa', { temuan: periksaNaskah(masukanPeriksa(p, bab, teksAkhir, refs)) }); } catch { /* pemeriksa tak boleh menggagalkan generate */ }
     send('done', { cost });
     res.end();
   } catch (e: any) {
     try { res.write(`event: error\ndata: ${JSON.stringify({ error: e.message })}\n\n`); res.end(); } catch { /* abaikan */ }
   }
+});
+
+/** Bahan pemeriksa naskah: label sub-bab, referensi, dan sumber sah tambahan (buku teks + sumber wajib). */
+function masukanPeriksa(p: any, bab: string, teks: string, refs: any[]) {
+  const wajib = Array.isArray(p.custom_sources) ? p.custom_sources.map((x: any) => `${x.name || ''} ${String(x.text || '').slice(0, isMmutp(p) ? 3000 : 800)}`).join(' ') : '';
+  return {
+    bab, teks, mmutp: isMmutp(p), refs,
+    labelSub: ((varianFor(p)[bab] || { subs: [] }).subs || []).map((x: any) => x.label),
+    sumberTambahan: `${BUKU_TEKS} ${wajib}`,
+  };
+}
+
+// Pemeriksa naskah (tanpa AI, tanpa kredit): laporan kualitas bab yang sudah tersimpan
+router.get('/:id/periksa/:bab', requireAuthOrKey, async (req: AuthRequest, res) => {
+  try {
+    const bab = String(req.params.bab);
+    if (!BAB_LIST.includes(bab)) return res.status(400).json({ error: 'bab tidak dikenal' });
+    const { data: p, error } = await db().from('projects').select('*').eq('id', String(req.params.id)).eq('user_id', req.userId!).single();
+    if (error || !p) return res.status(404).json({ error: 'Proyek tidak ditemukan' });
+    const refs = await refsUntuk(p);
+    res.json({ bab, temuan: periksaNaskah(masukanPeriksa(p, bab, String((p.content || {})[bab] || ''), refs)) });
+  } catch (e: any) { res.status(500).json({ error: e.message }); }
 });
 
 router.post('/:id/generate-artikel', requireAuthOrKey, async (req: AuthRequest, res) => {  try {

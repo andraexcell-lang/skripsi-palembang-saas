@@ -44,6 +44,7 @@ export default function BuatSkripsiPage() {
   const [outline, setOutline] = useState('');
   const [fenomena, setFenomena] = useState(true);
   const [sources, setSources] = useState<{ name: string; text: string }[]>([]);
+  const maksSumber = jenis === 'tesis_mmutp_pls' ? 30 : 10; // MMUTP butuh banyak buku teori per variabel
   const [busy, setBusy] = useState('');
   const [err, setErr] = useState('');
   const [loading, setLoading] = useState(false);
@@ -124,7 +125,7 @@ export default function BuatSkripsiPage() {
 
   async function addSource(e: React.ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0];
-    if (!f || sources.length >= 10) return;
+    if (!f || sources.length >= maksSumber) return;
     setBusy('sumber');
     try {
       const r = await apiUpload('/api/files/extract', f);
@@ -349,9 +350,15 @@ export default function BuatSkripsiPage() {
         <div className="bg-bg-surface border border-border-subtle rounded-xl p-6 space-y-3">
           <div className="flex justify-between items-center">
             <h3 className="font-bold text-text-primary text-sm">Unggah artikel atau buku <span className="text-[10px] text-text-muted font-normal">OPSIONAL</span></h3>
-            <span className="text-[10px] text-text-muted">{sources.length}/10 sumber</span>
+            <span className="text-[10px] text-text-muted">{sources.length}/{maksSumber} sumber</span>
           </div>
           <p className="text-[11px] text-text-muted">Untuk sumber yang wajib kamu pakai — arahan pembimbing, buku teori, atau jurnal berlangganan. Sumber ini ikut masuk Daftar Pustaka bila benar-benar disitasi.</p>
+          {jenis === 'tesis_mmutp_pls' && (
+            <p className="text-[11px] text-text-secondary border border-border-subtle rounded-lg p-3">
+              <b>Tesis MMUTP:</b> unggah buku teori tiap variabel (target 5 buku per variabel + 8 buku untuk latar belakang) sebagai berkas teks .txt atau .docx berisi daftar pustaka lengkap, mis. satu berkas per variabel
+              (<i>Penulis (Tahun). Judul buku. Penerbit.</i> — satu buku per baris, tahun 2022–2026). Hanya buku yang kamu unggah yang boleh dikutip sebagai buku; sistem tidak akan mengarang. Maks. 30 berkas, 3.000 karakter pertama tiap berkas dibaca.
+            </p>
+          )}
           <label className="flex items-center gap-3 border border-border-strong rounded-lg p-3 text-sm cursor-pointer">
             <span className="bg-bg-surface-hover border border-border-strong px-3 py-1.5 rounded text-xs font-bold">Pilih File</span>
             <span className="text-text-muted text-xs">{busy === 'sumber' ? 'Membaca...' : 'Tidak ada file yang dipilih'}</span>
