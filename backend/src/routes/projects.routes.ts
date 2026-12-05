@@ -683,7 +683,7 @@ export const normalisasiBab = (t: string): string => rapikanPenomoran(bersihTeks
 export function babPrompt(bab: string, p: any, refs: { doi: string; title: string; authors: string; year: string; url: string }[], ekstra: Ekstra = {}) {
   const style = p.citation_style || 'APA 7th';
   const lang = p.language || 'Indonesia';
-  const base = `Judul: ${p.judul}\nJenis: ${p.jenis}\nMetode: ${p.metode}\nBahasa penulisan: ${lang}\nGaya sitasi: ${style}\n${p.initial_data ? `Data awal penelitian: ${String(p.initial_data).slice(0, 1000)}\n` : ''}`;
+  const base = `Judul: ${p.judul}\nJenis: ${p.jenis}\nMetode: ${p.metode}\nBahasa penulisan: ${lang}\nGaya sitasi: ${style}\n${isMmutp(p) && (p.identitas?.nama || p.identitas?.kampus) ? `Identitas: nama mahasiswa ${p.identitas?.nama || '-'}, NPM ${p.identitas?.nim || '-'}, ${p.identitas?.jurusan || 'Magister Manajemen'}, ${p.identitas?.kampus || 'Universitas Tridinanti'}\n` : ''}${p.initial_data ? `Data awal penelitian: ${String(p.initial_data).slice(0, 1000)}\n` : ''}`;
   // Jenis MMUTP: tanpa pembatasan buku khusus Bab I (aturan sumbernya ada di mmutp.service).
   const ref = refBlock(refs, isMmutp(p) ? undefined : bab);
   const scopeNote = p.ref_scope && p.ref_scope !== 'umum' ? `Prioritaskan referensi ${p.ref_scope}.\n` : '';
@@ -2353,6 +2353,10 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
     const custom: any[] = Array.isArray(ident.refs) ? ident.refs : [];
     let refs: any[] = [];
     try { refs = [...custom, ...(await crossrefTop(kataKunci(judul), 40, pr.min_year))]; } catch { refs = custom; }
+    if (refs.length && isMmutp(pr)) {
+      const kunci = (r: any) => String(r.authors || r.title || '').replace(/^[\s.,;]+/, '').toLowerCase();
+      refs = [...refs].sort((a, b) => kunci(a).localeCompare(kunci(b), 'id'));
+    }
     if (refs.length) {
       H(1, 'DAFTAR PUSTAKA');
       for (const r of refs) {

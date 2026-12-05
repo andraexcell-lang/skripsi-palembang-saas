@@ -150,7 +150,14 @@ export function periksaNaskah(inp: MasukanPeriksa): Temuan[] {
     }
   }
   if (inp.refs && bab !== 'bab5') {
-    const sah = (inp.refs.map((r) => `${r.authors || ''} ${r.year || ''}`).join(' ') + ' ' + (inp.sumberTambahan || '')).toLowerCase();
+    // Entri sah dipisah per karya: nama belakang DAN tahun harus berada pada entri yang SAMA
+    // (bukan tersebar di entri berbeda, mis. "Ghozali" milik karya A dan "2023" milik karya B).
+    const entriSah = [
+      ...inp.refs.map((r) => `${r.authors || ''} ${r.year || ''}`.toLowerCase()),
+      ...String(inp.sumberTambahan || '').split(/\n+/).map((x) => x.toLowerCase()).filter(Boolean),
+    ];
+    const sah = entriSah.join('\n');
+    const cocok = (surname: string, tahun: string) => entriSah.some((e) => e.includes(surname) && e.includes(tahun));
     // Sitasi sekunder "(Penulis, tahun dalam Penulis Lain, tahun)": dianggap sah bila
     // penulis LUAR (setelah "dalam") ada di daftar referensi/buku teks.
     const sahSekunder = (asli: string): boolean => {
@@ -164,7 +171,7 @@ export function periksaNaskah(inp: MasukanPeriksa): Temuan[] {
         kut
           .filter((k) => {
             if (/\bdalam\b/i.test(k.asli) && sahSekunder(k.asli)) return false;
-            return !(sah.includes(k.surname) && sah.includes(k.tahun));
+            return !cocok(k.surname, k.tahun);
           })
           .map((k) => [`${k.surname}|${k.tahun}`, k.asli]),
       ).values(),

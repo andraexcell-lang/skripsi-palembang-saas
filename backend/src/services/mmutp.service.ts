@@ -108,6 +108,9 @@ ATURAN KHUSUS TESIS S2 MMUTP (PLS-SEM) — WAJIB DIPATUHI DI SELURUH BAB:
 7. SKALA LIKERT: Sangat Setuju (SS)=5, Setuju (S)=4, Netral (N)=3, Tidak Setuju (TS)=2, Sangat Tidak Setuju (STS)=1. Tabel scoring 2 kolom "Jawaban Responden | Skor".
 8. GAMBAR: hanya Gambar 2.1 Kerangka Berpikir (bagan teks). TIDAK ada Gambar 3.1/model struktural di Bab III.
 9. TABEL BAB I OPSIONAL: tabel data empiris (Tabel 1.1) dibuat HANYA bila "Data awal penelitian" memuat angka nyata bersumber; bila tidak ada, tulis narasi fenomena TANPA angka, tanpa klaim pra-survei, dan tanpa tabel maupun kalimat rujukan tabel. Dilarang membuat angka.
+11. BAB III & SITASI METODOLOGI: kata "bersitasi" pada panduan Bab III HANYA berarti mengutip dari DAFTAR REFERENSI, buku teks, atau SUMBER WAJIB yang tertulis pada prompt. DILARANG menyitasi dari ingatan (mis. Hair et al., Sugiyono, Ghozali, Sekaran, Kock, Shmueli, Nitzl, Hayes) bila karya itu tidak tercantum pada prompt. Bila sumber metodologi tidak tersedia, tulis kaidahnya tanpa sitasi (boleh menyebut nama ahli/nilai ambang tanpa tahun) atau tandai [PERLU SUMBER: ...]. Setiap sitasi di bab mana pun harus punya entri pada Daftar Pustaka.
+12. NAMA PENULIS SAMA: bila dua karya berpenulis sama/mirip, tulis nama lengkap atau inisial agar tidak tertukar (mis. "Z. Ghozali (2024)" untuk penelitian instansi, bukan "Ghozali" polos).
+13. IDENTITAS LAMPIRAN: pada tabel Laporan Turnitin, Penulis dan Institusi WAJIB diisi dari baris "Identitas" pada prompt (nama mahasiswa, Universitas, Program Studi); DILARANG memakai placeholder "[Nama Mahasiswa]" atau "[Nama Universitas]" bila identitas tersedia.
 10. POPULASI & SAMPEL TANPA TABEL: tulis dalam paragraf (populasi total dan rincian per unit kerja, rumus & hitungan sampel, alokasi proporsional per unit dalam kalimat). Tidak ada Tabel sebaran populasi maupun Tabel alokasi sampel.
 `;
 
