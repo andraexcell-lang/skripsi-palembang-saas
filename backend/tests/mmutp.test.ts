@@ -45,7 +45,7 @@ const cek = (nama: string, syarat: boolean, nilai?: unknown) => {
   const pr: Record<string, string> = {};
   for (const b of babs) pr[b] = babPrompt(b, { ...pm, content: b === 'lampiran' ? { bab3: '3.4 Rancangan\nx\n3.5 Definisi Konseptual dan Operasional Variabel\nKISI-KISI-UJI KN01\n3.6 Skala\ny' } : {} }, refs, {});
   cek('semua bab memuat ATURAN MMUTP', babs.every((b) => pr[b].includes('ATURAN KHUSUS TESIS S2 MMUTP')));
-  cek('Bab I: 8 buku + 8 jurnal, 5+3n paragraf, tanpa simbol/dimensi', pr.bab1.includes('8 BUKU + 8 JURNAL') && pr.bab1.includes('5 + 3 × (jumlah variabel penelitian)') && pr.bab1.includes('JANGAN menulis kata "dimensi" maupun "indikator"') && pr.bab1.includes('Tabel 1.1 hanya bila'));
+  cek('Bab I: 8 buku + 4 jurnal, 5+3n paragraf, tanpa simbol/dimensi', pr.bab1.includes('8 BUKU + minimal 4 JURNAL') && pr.bab1.includes('16. ALUR PENYUSUNAN') && pr.bab1.includes('5 + 3 × (jumlah variabel penelitian)') && pr.bab1.includes('JANGAN menulis kata "dimensi" maupun "indikator"') && pr.bab1.includes('Tabel 1.1 hanya bila'));
   cek('Bab I: tanpa paksaan tabel fenomena bawaan', !pr.bab1.includes('Sertakan tabel fenomena di latar belakang'));
   cek('Bab II: pengertian 5 jurnal + 5 buku, faktor khusus Y', pr.bab2.includes('5 kutipan JURNAL + 5 kutipan BUKU') && pr.bab2.includes('HANYA untuk variabel Y'));
   cek('Bab III: populasi/sampel TANPA TABEL', pr.bab3.includes('TANPA TABEL — tulis dalam paragraf'));
