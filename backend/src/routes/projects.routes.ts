@@ -2333,6 +2333,65 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
     tocHint();
     pushFront();
 
+    // Template Unitri (proposal MMUTP): sampul + Lembar Persetujuan Komisi Pembimbing +
+    // Daftar Isi → Daftar Tabel → Daftar Gambar (tanpa kata pengantar/pengesahan/abstrak).
+    if (isMmutp(pr)) {
+      const t1 = (text: string, o: any = {}) => { const { before = 0, after = 0, ...r } = o; return new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before, after, line: 240 }, children: [new TextRun({ text, font: TNR, size: 24, ...r })] }); };
+      const k1 = (teks: string, o: any = {}) => { const { before = 0, after = 0, indent, ...r } = o; return new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before, after, line: 240 }, indent, children: [new TextRun({ text: teks, font: TNR, size: 24, ...r })] }); };
+      const konsentrasi = String(ident.konsentrasi || ident.peminatan || '………………………');
+      cover.length = 0;
+      cover.push(
+        t1(judul.toUpperCase(), { bold: true, after: 360 }),
+        t1('PROPOSAL TESIS', { bold: true, before: 240, after: 240 }),
+        t1('Ditulis untuk memenuhi Sebagai Persyaratan dalam', { size: 20 }),
+        t1('menempuh Gelar Magister Manajemen', { size: 20, after: 1800 }),
+        t1('Disusun Oleh :', { before: 240, after: 120 }),
+        k1(`Nama\t: ${nama.toUpperCase()}`, { bold: true, indent: { left: 1700 } }),
+        k1(`NPM\t: ${nim}`, { bold: true, indent: { left: 1700 } }),
+        k1(`Konsentrasi\t: ${konsentrasi}`, { bold: true, indent: { left: 1700 }, after: 1200 }),
+        t1('PROGRAM STUDI MAGISTER MANAJEMEN', { bold: true }),
+        t1('FAKULTAS EKONOMI DAN BISNIS', { bold: true }),
+        t1((kampus || 'Universitas Tridinanti').toUpperCase(), { bold: true }),
+        t1(String(tahun), { bold: true }),
+      );
+      front.length = 0; C.length = 0;
+      H(1, 'LEMBAR PERSETUJUAN KOMISI PEMBIMBING');
+      C.push(
+        t1('Proposal Tesis ini Telah Disetujui Untuk Diujikan', { bold: true, before: 240, after: 240 }),
+        t1(judul.toUpperCase(), { bold: true, after: 240 }),
+        k1(`Nama\t\t: ${nama.toUpperCase()}`, { bold: true }),
+        k1(`NPM\t\t: ${nim}`, { bold: true }),
+        k1(`Konsentrasi\t: ${konsentrasi}`, { bold: true }),
+        k1(`Judul Tesis\t: ${judul}`, { bold: true, after: 240 }),
+        t1('Menyetujui :', { bold: true, after: 120 }),
+        k1('Pembimbing Tesis', { bold: true, after: 240 }),
+        k1('Tanggal ……………… Pembimbing I\t: ……………………………………', { bold: true }),
+        k1('\t\t\t\t  Dr. ……………………………, ………………', { bold: true }),
+        k1('\t\t\t\t  NIDN : …………………', { bold: true, after: 360 }),
+        k1('Tanggal ……………… Pembimbing II\t: ……………………………………', { bold: true }),
+        k1('\t\t\t\t  Dr. ……………………………, ………………', { bold: true }),
+        k1('\t\t\t\t  NIDN : …………………', { bold: true, after: 360 }),
+        t1('Mengetahui :', { before: 120, after: 120 }),
+        k1('Wakil Dekan FEB\t\t\tKaprodi MM', {}),
+        k1('Nama : ………………………\t\tNama : ………………………', { bold: true }),
+        k1('NIDN : …………………\t\t\tNIDN : …………………', { bold: true, after: 360 }),
+        k1('Tanggal ………………………\t\tTanggal ………………………', { bold: true }),
+      );
+      pushFront();
+      H(1, 'DAFTAR ISI');
+      C.push(new TableOfContents('Daftar Isi', { hyperlink: true, headingStyleRange: '1-3', beginDirty: true }));
+      tocHint();
+      pushFront();
+      H(1, 'DAFTAR TABEL');
+      C.push(new TableOfContents('Daftar Tabel', { hyperlink: true, captionLabel: 'Tabel', beginDirty: true }));
+      tocHint();
+      pushFront();
+      H(1, 'DAFTAR GAMBAR');
+      C.push(new TableOfContents('Daftar Gambar', { hyperlink: true, captionLabel: 'Gambar', beginDirty: true }));
+      tocHint();
+      pushFront();
+    }
+
     /* ---------------- 3. Isi: BAB → Daftar Pustaka → Lampiran ---------------- */
     C.length = 0;
     const isiBab = async (kunci: string) => {
@@ -2434,9 +2493,9 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       },
       sections: [
         // Sampul — tanpa nomor halaman
-        { properties: { page: { size: pageSize, margin } }, footers: { default: footerKosong }, children: cover },
+        { properties: { page: { size: pageSize, margin, ...(isMmutp(pr) ? { pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } : {}) } }, footers: { default: isMmutp(pr) ? footerNomor : footerKosong }, children: cover },
         // Front matter — romawi, mulai 1
-        { properties: { type: SectionType.NEXT_PAGE, page: { size: pageSize, margin, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footerNomor }, children: front },
+        { properties: { type: SectionType.NEXT_PAGE, page: { size: pageSize, margin, pageNumbers: isMmutp(pr) ? { formatType: NumberFormat.LOWER_ROMAN } : { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footerNomor }, children: front },
         // Isi — desimal, mulai 1
         { properties: { type: SectionType.NEXT_PAGE, page: { size: pageSize, margin, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footerNomor }, children: isi },
       ],
