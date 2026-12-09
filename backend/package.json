@@ -7,7 +7,7 @@
     "node": "22.x"
   },
   "scripts": {
-    "test": "tsx tests/mmutp.test.ts && tsx tests/pemeriksa.test.ts && tsx tests/keamanan.test.ts",
+    "test": "tsx tests/mmutp.test.ts && tsx tests/pemeriksa.test.ts && tsx tests/keamanan.test.ts && tsx tests/alur.test.ts",
     "start": "node dist/index.js",
     "build": "node ./node_modules/typescript/bin/tsc",
     "dev": "npx tsx watch src/index.ts"

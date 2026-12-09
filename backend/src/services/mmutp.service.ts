@@ -109,6 +109,12 @@ ATURAN KHUSUS TESIS S2 MMUTP (PLS-SEM) — WAJIB DIPATUHI DI SELURUH BAB:
 8. GAMBAR: hanya Gambar 2.1 Kerangka Berpikir (bagan teks). TIDAK ada Gambar 3.1/model struktural di Bab III.
 9. TABEL BAB I OPSIONAL: tabel data empiris (Tabel 1.1) dibuat HANYA bila "Data awal penelitian" memuat angka nyata bersumber; bila tidak ada, tulis narasi fenomena TANPA angka, tanpa klaim pra-survei, dan tanpa tabel maupun kalimat rujukan tabel. Dilarang membuat angka.
 10. POPULASI & SAMPEL TANPA TABEL: tulis dalam paragraf (populasi total dan rincian per unit kerja, rumus & hitungan sampel, alokasi proporsional per unit dalam kalimat). Tidak ada Tabel sebaran populasi maupun Tabel alokasi sampel.
+ALUR PENYUSUNAN (ditetapkan pengguna — SATU basis sumber untuk seluruh bab):
+ (a) Basis = JURNAL 2022–2026 yang dicari per hipotesis/pengaruh antarvariabel (≥ 3 jurnal per hipotesis) — daftar referensi pada prompt. Jurnal-jurnal ini menjadi kutipan jurnal di Latar Belakang dan di "Pengertian" tiap variabel Bab II (kutip dari isi/temuan jurnal tersebut).
+ (b) KUTIPAN BUKU diambil dari buku yang DIKUTIP oleh jurnal-jurnal itu (rujukan jurnal dan SUMBER WAJIB pada prompt); bila bukunya tidak ada pada daftar buku teks, tulis sitasi sekunder jujur "Penulis buku (Tahun) dalam Penulis jurnal (Tahun)". Latar Belakang: 8 buku + 4 jurnal; Bab II Pengertian tiap variabel: 5 jurnal + 5 buku. DILARANG mengarang buku.
+ (c) SELURUH jurnal pada daftar referensi menjadi baris Tabel Hasil Penelitian Relevan (Bab II) DAN bahan research gap di Latar Belakang.
+ (d) Faktor yang memengaruhi variabel terikat: 2–3 sumber (jurnal atau buku) 2022–2026.
+ (e) Dimensi & indikator tiap variabel: 1 sumber (jurnal/buku 2022–2026) yang memiliki 2–6 dimensi; tiap dimensi 2–4 indikator. Inilah acuan TUNGGAL untuk fenomena di Latar Belakang, kisi-kisi Bab III, dan kuesioner Lampiran.
 `;
 
 /* ===================== TARGET KATA PER SUB (generate sub-bab) ===================== */
