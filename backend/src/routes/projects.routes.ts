@@ -1748,7 +1748,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       new TableCell({
         margins: { top: 40, bottom: 40, left: 80, right: 80 },
         ...(header && warna ? { shading: { type: ShadingType.CLEAR, color: 'auto', fill: warna } } : {}),
-        children: [new Paragraph({ spacing: { line: 240 }, children: runsTeks(String(text || ''), { size: 22, bold: header }) })],
+        children: [new Paragraph({ spacing: { line: 240 }, children: runsTeks(String(text || ''), { size: isMmutp(pr) ? 20 : 22, bold: header }) })],
       });
     const tblBorders = {
       top: { style: BorderStyle.SINGLE, size: 4, color: '000000' },
@@ -2081,7 +2081,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
             rows: [
               // baris judul berwarna hanya untuk tabel lampiran/kuesioner (#20) — tabel bab
               // biasa tetap putih polos seperti template
-              new TableRow({ tableHeader: true, children: cols.map((c) => cell(c, true, lampiran ? 'DDEBF7' : undefined)) }),
+              new TableRow({ tableHeader: true, children: cols.map((c) => cell(c, true, lampiran ? 'DDEBF7' : (isMmutp(pr) ? '9CC2E5' : undefined))) }),
               ...rows.map((r) => new TableRow({
                 children: cols.map((_, k) => cell(jJudul >= 0 && r[k] ? rapikanJudul(r[k]) : (r[k] || ''))),
               })),
@@ -2376,7 +2376,10 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
     });
     const footerKosong = new Footer({ children: [new Paragraph({ children: [new TextRun({ text: '', font: TNR, size: 24 })] })] });
     const pageSize = { width: 11905, height: 16837 };
-    const margin = { top: 1700, right: 1700, bottom: 1700, left: 2267, header: 708, footer: 708 };
+    // Template Unitri (proposal MMUTP): atas 4 cm, kiri 3,5 cm, kanan & bawah 3 cm; jenis lain tetap
+    const margin = isMmutp(pr)
+      ? { top: 2268, right: 1701, bottom: 1701, left: 1985, header: 709, footer: 709 }
+      : { top: 1700, right: 1700, bottom: 1700, left: 2267, header: 708, footer: 708 };
 
     const doc = new Document({
       creator: 'SkripsiPlg',
