@@ -878,10 +878,10 @@ export function babPrompt(bab: string, p: any, refs: { doi: string; title: strin
     const kisiMm = (() => {
       if (bab !== 'lampiran') return '';
       const b3 = String(p?.content?.bab3 || '');
-      const mul = b3.search(/^3\.5\s+\S/m);
+      const mul = b3.search(/^3\.3\s+\S/m);
       if (mul < 0) return '';
       const sisa = b3.slice(mul);
-      const akhir = sisa.search(/^3\.6\s+\S/m);
+      const akhir = sisa.search(/^3\.4\s+\S/m);
       return (akhir > 0 ? sisa.slice(0, akhir) : sisa).slice(0, 24000);
     })();
     return buatPromptBabMmutp({
@@ -1674,7 +1674,12 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       // heading memutus rentetan daftar → butir berikutnya mulai blok (nomor) baru
       tutupBlokDaftar();
       // sub-bab "1.1 Latar Belakang" → "1.1  Latar Belakang" (dua spasi, persis referensi)
-      const teks = String(text).replace(/^(\d+(?:\.\d+)+)\.?\s+/, '$1  ');
+      let teks = String(text).replace(/^(\d+(?:\.\d+)+)\.?\s+/, '$1  ');
+      // Template Unitri (tesis lengkap MMUTP): "3.1.  Judul", "3.2.1.  Judul", tingkat 4 → "a)"
+      if (isMmutp(pr)) {
+        teks = String(text).replace(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\.?\s+/, (_m, _a, _b, _c, w) => `${String.fromCharCode(96 + Number(w))})  `)
+          .replace(/^(\d+(?:\.\d+)+)\.?\s+/, '$1.  ');
+      }
       const gaya = { font: TNR, bold: true, size: lvl === 1 ? 28 : 24, color: '000000' };
       const runs = baris2
         ? [...runsTeks(teks, gaya), new TextRun({ break: 1, text: baris2, ...gaya })]
@@ -1748,7 +1753,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       new TableCell({
         margins: { top: 40, bottom: 40, left: 80, right: 80 },
         ...(header && warna ? { shading: { type: ShadingType.CLEAR, color: 'auto', fill: warna } } : {}),
-        children: [new Paragraph({ spacing: { line: 240 }, children: runsTeks(String(text || ''), { size: 22, bold: header }) })],
+        children: [new Paragraph({ spacing: { line: 240 }, children: runsTeks(String(text || ''), { size: isMmutp(pr) ? 20 : 22, bold: header }) })],
       });
     const tblBorders = {
       top: { style: BorderStyle.SINGLE, size: 4, color: '000000' },
@@ -1955,7 +1960,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
           alignment: AlignmentType.CENTER,
           spacing: { before: 120, after: 60, line: 240 }, // judul tabel = spasi 1
           children: [
-            new TextRun({ text: lampiran ? `${label} L` : `${label} ${noBab}.`, font: TNR, size: 24, bold: true }),
+            new TextRun({ text: lampiran ? `${label} L` : `${label} ${noBab}.${isMmutp(pr) ? ' ' : ''}`, font: TNR, size: 24, bold: true }),
             new SimpleField(`SEQ ${label} \\s 1`, String(n)),
             new TextRun({ text: judul ? ` ${judul}` : '', font: TNR, size: 24, bold: true }),
           ],
@@ -2081,7 +2086,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
             rows: [
               // baris judul berwarna hanya untuk tabel lampiran/kuesioner (#20) — tabel bab
               // biasa tetap putih polos seperti template
-              new TableRow({ tableHeader: true, children: cols.map((c) => cell(c, true, lampiran ? 'DDEBF7' : undefined)) }),
+              new TableRow({ tableHeader: true, children: cols.map((c) => cell(c, true, lampiran ? 'DDEBF7' : (isMmutp(pr) ? '9CC2E5' : undefined))) }),
               ...rows.map((r) => new TableRow({
                 children: cols.map((_, k) => cell(jJudul >= 0 && r[k] ? rapikanJudul(r[k]) : (r[k] || ''))),
               })),
@@ -2328,6 +2333,131 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
     tocHint();
     pushFront();
 
+    // Template Unitri (proposal MMUTP): sampul + Lembar Persetujuan Komisi Pembimbing +
+    // Daftar Isi → Daftar Tabel → Daftar Gambar (tanpa kata pengantar/pengesahan/abstrak).
+    if (isMmutp(pr)) {
+      const t1 = (text: string, o: any = {}) => { const { before = 0, after = 0, ...r } = o; return new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before, after, line: 240 }, children: [new TextRun({ text, font: TNR, size: 24, ...r })] }); };
+      const k1 = (teks: string, o: any = {}) => { const { before = 0, after = 0, indent, ...r } = o; return new Paragraph({ alignment: AlignmentType.LEFT, spacing: { before, after, line: 240 }, indent, children: [new TextRun({ text: teks, font: TNR, size: 24, ...r })] }); };
+      const konsentrasi = String(ident.konsentrasi || ident.peminatan || '………………………');
+      cover.length = 0;
+      cover.push(
+        t1(judul.toUpperCase(), { bold: true, after: 360 }),
+        t1('TESIS', { bold: true, before: 240, after: 240 }),
+        t1('Ditulis untuk memenuhi Sebagai Persyaratan dalam', { size: 20 }),
+        t1('menempuh Gelar Magister Manajemen', { size: 20, after: 240 }),
+        ...(() => {
+          try {
+            const berkas = require('path').join(__dirname, '..', '..', 'assets', 'logo-tridinanti.png');
+            const data = require('fs').readFileSync(berkas);
+            return [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 240 }, children: [new ImageRun({ type: 'png', data, transformation: { width: 150, height: 150 } })] })];
+          } catch { return [t1('', { after: 1800 })]; }
+        })(),
+        t1('Disusun Oleh :', { before: 240, after: 120 }),
+        k1(`Nama\t: ${nama.toUpperCase()}`, { bold: true, indent: { left: 1700 } }),
+        k1(`NPM\t: ${nim}`, { bold: true, indent: { left: 1700 } }),
+        k1(`Konsentrasi\t: ${konsentrasi}`, { bold: true, indent: { left: 1700 }, after: 1200 }),
+        t1('PROGRAM STUDI MAGISTER MANAJEMEN', { bold: true }),
+        t1('FAKULTAS EKONOMI DAN BISNIS', { bold: true }),
+        t1((kampus || 'Universitas Tridinanti').toUpperCase(), { bold: true }),
+        t1(String(tahun), { bold: true }),
+      );
+      front.length = 0; C.length = 0;
+      const judulT = judul.toUpperCase();
+      const identBlok = [
+        k1(`Nama\t\t: ${nama.toUpperCase()}`, { bold: true }),
+        k1(`NPM\t\t: ${nim}`, { bold: true }),
+        k1(`Konsentrasi\t: ${konsentrasi}`, { bold: true }),
+      ];
+      H(1, 'LEMBAR PERSETUJUAN KOMISI PEMBIMBING');
+      C.push(
+        t1('Tesis ini Telah Disetujui Untuk Diujikan', { bold: true, before: 240, after: 240 }),
+        t1(judulT, { bold: true, after: 240 }),
+        ...identBlok,
+        k1(`Judul Tesis\t: ${judul}`, { bold: true, after: 240 }),
+        t1('Menyetujui :', { bold: true, after: 120 }),
+        k1('Pembimbing Tesis', { bold: true, after: 240 }),
+        k1('Tanggal ……………… Pembimbing I\t: ……………………………………', { bold: true }),
+        k1('\t\t\t\t  Dr. ……………………………, ………………', { bold: true }),
+        k1('\t\t\t\t  NIDN : …………………', { bold: true, after: 360 }),
+        k1('Tanggal ……………… Pembimbing II\t: ……………………………………', { bold: true }),
+        k1('\t\t\t\t  Dr. ……………………………, ………………', { bold: true }),
+        k1('\t\t\t\t  NIDN : …………………', { bold: true, after: 360 }),
+        t1('Mengetahui :', { before: 120, after: 120 }),
+        k1('Dekan FEB\t\t\t\tKaprodi MM', {}),
+        k1('Nama : ………………………\t\tNama : ………………………', { bold: true }),
+        k1('NIDN : …………………\t\t\tNIDN : …………………', { bold: true, after: 360 }),
+        k1('Tanggal ………………………\t\tTanggal ………………………', { bold: true }),
+      );
+      pushFront();
+      H(1, 'LEMBAR PERSETUJUAN KOMISI PENGUJI TESIS');
+      C.push(
+        t1(judulT, { bold: true, before: 240, after: 240 }),
+        t1('Dipertahankan di depan Komisi Penguji Tesis', { bold: true }),
+        t1('Program Studi Magister Manajemen Fakultas Ekonomi dan Bisnis', { bold: true }),
+        t1('Universitas Tridinanti', { bold: true, after: 240 }),
+        ...identBlok,
+        t1('Menyetujui :', { bold: true, before: 240, after: 240 }),
+        k1('Ketua Penguji :\t\t\t\tTanggal\t\tTanda Tangan', { bold: true, after: 120 }),
+        k1('………………………………\t\t\t…………………\t…………………', {}),
+        k1('NIDN : …………………', { after: 240 }),
+        k1('Anggota Penguji :', { bold: true, after: 120 }),
+        k1('1. ………………………………\t\t\t…………………\t…………………', {}),
+        k1('NIDN : …………………', { after: 120 }),
+        k1('2. ………………………………\t\t\t…………………\t…………………', {}),
+        k1('NIDN : …………………', { after: 240 }),
+        t1('Mengetahui :', { after: 120 }),
+        k1('Palembang, ………… ' + tahun + '\t\t\tPalembang, ………… ' + tahun, {}),
+        k1('Dekan FEB\t\t\t\tKaprodi MM', { after: 600 }),
+        k1('………………………………\t\t\t………………………………', { bold: true }),
+        k1('NIDN : …………………\t\t\tNIDN : …………………', {}),
+      );
+      pushFront();
+      H(1, 'KATA PENGANTAR');
+      paras(
+        `Puji dan syukur kepada Tuhan Yang Maha Esa, atas limpahan dan hidayah-Nya sehingga penulis dapat menyelesaikan Tesis yang berjudul "${judul}".\n\n` +
+        `Tesis ini ditulis untuk memenuhi sebagian syarat mendapatkan gelar Magister Manajemen dari ${kampus || 'Universitas Tridinanti'} Palembang Program Studi Magister Manajemen. Penulis menyadari bahwa penyusunan tesis ini tidak lepas dari bantuan berbagai pihak. Oleh karena itu, penulis menyampaikan penghargaan dan rasa terima kasih kepada:\n\n` +
+        '1. Ketua Yayasan Pendidikan Nasional Tridinanti Palembang.\n2. Rektor Universitas Tridinanti Palembang.\n3. Dekan Fakultas Ekonomi & Bisnis Universitas Tridinanti Palembang.\n4. Wakil Dekan I Fakultas Ekonomi & Bisnis Universitas Tridinanti Palembang.\n5. Direktur Program Pascasarjana Universitas Tridinanti Palembang.\n6. Ketua Program Studi Magister Manajemen sekaligus selaku Pembimbing I, yang senantiasa meluangkan waktu, pikiran dan tenaganya untuk memberikan bimbingan dan arahan dalam menyelesaikan Tesis ini.\n7. Pembimbing II yang senantiasa meluangkan waktu, pikiran dan tenaganya untuk memberikan bimbingan dan arahan dalam menyelesaikan Tesis ini.\n8. Para dosen dan pihak-pihak yang telah meluangkan waktu untuk berpartisipasi dalam penulisan Tesis ini.\n9. Kedua orang tua dan keluarga yang selalu memberikan dukungan dan semangat.\n10. Teman-teman seperjuangan yang selalu memberikan dukungan.\n\n' +
+        'Penulis menyadari mungkin dalam Tesis ini masih terdapat banyak kekurangan, untuk itu diharapkan tanggapan dan masukan dari berbagai pihak sebagai bahan perbaikan dengan harapan dan pada akhirnya Tesis ini dapat disajikan sebagai buah karya yang bermanfaat bagi masyarakat dibidang Manajemen.\n\n' +
+        `Palembang, ………… ${tahun}\n\n\n${nama}`
+      );
+      pushFront();
+      H(1, 'ABSTRAK');
+      if (pr.content?.abstrak) paras(pr.content.abstrak);
+      else paras('Abstrak dibuat setelah penelitian selesai. Lanjutkan ke Bab IV–V lebih dulu; abstrak lalu tergenerate otomatis. Bisa juga ditulis sendiri — klik teks ini untuk mengetik.');
+      pushFront();
+      H(1, 'ABSTRACT');
+      paras('The abstract is written after the research is completed. Continue to Chapters IV-V first; the abstract will then be generated automatically. You can also write it yourself — click this text to type.');
+      pushFront();
+      H(1, 'SURAT PERNYATAAN');
+      paras(
+        `Saya yang bertanda tangan di bawah ini:\nNama : ${nama}\nNPM : ${nim}\nProgram studi : Magister Manajemen ${kampus || 'Universitas Tridinanti'} Palembang\nJudul tesis : ${judul}\n\n` +
+        'Dengan ini menyatakan dengan sesungguhnya bahwa:\n' +
+        '1. Tesis yang saya susun sebagai salah satu syarat untuk memperoleh gelar Magister Manajemen (MM) dari Fakultas Ekonomi & Bisnis Program Studi Magister Manajemen Universitas Tridinanti Palembang seluruhnya adalah hasil karya sendiri.\n' +
+        '2. Apabila ada bagian-bagian tertentu dalam penulisan tesis yang saya kutip dari hasil karya orang lain, akan saya tulis sumbernya dengan jelas, sesuai norma, kaidah dan etika penulisan ilmiah.\n' +
+        '3. Jika dikemudian hari ditemukan seluruh atau sebagian tesis yang saya susun ini bukan hasil karya saya sendiri atau adanya plagiat dalam bagian-bagian tertentu, saya bersedia menerima sanksi pencabutan gelar Akademik Magister Manajemen (MM) yang saya sandang dan sanksi-sanksi lainnya sesuai dengan peraturan perundang-undangan.\n\n' +
+        `Demikianlah pernyataan ini saya buat dengan sesungguhnya dalam keadaan sadar dengan rasa tanggung jawab tanpa paksaan dari pihak manapun.\n\nPalembang, ………… ${tahun}\nYang menyatakan,\n\n\n${nama}`
+      );
+      pushFront();
+      H(1, 'DAFTAR RIWAYAT HIDUP');
+      paras('DATA PRIBADI\nNama : ' + nama + '\nTempat, Tanggal Lahir : ………………………………\nAlamat : ………………………………\n\nRIWAYAT PENDIDIKAN\nS-1 : ………………………………\nSMA : ………………………………\nSMP : ………………………………\nSD : ………………………………');
+      pushFront();
+      H(1, 'DAFTAR ISI');
+      C.push(new TableOfContents('Daftar Isi', { hyperlink: true, headingStyleRange: '1-3', beginDirty: true }));
+      tocHint();
+      pushFront();
+      H(1, 'DAFTAR TABEL');
+      C.push(new TableOfContents('Daftar Tabel', { hyperlink: true, captionLabel: 'Tabel', beginDirty: true }));
+      tocHint();
+      pushFront();
+      H(1, 'DAFTAR GAMBAR');
+      C.push(new TableOfContents('Daftar Gambar', { hyperlink: true, captionLabel: 'Gambar', beginDirty: true }));
+      tocHint();
+      pushFront();
+      H(1, 'DAFTAR LAMPIRAN');
+      paras(varianFor(pr).lampiran.subs.map((x: any, i: number) => `Lampiran ${i + 1}  ${x.label}`).join('\n'));
+      pushFront();
+    }
+
     /* ---------------- 3. Isi: BAB → Daftar Pustaka → Lampiran ---------------- */
     C.length = 0;
     const isiBab = async (kunci: string) => {
@@ -2376,7 +2506,10 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
     });
     const footerKosong = new Footer({ children: [new Paragraph({ children: [new TextRun({ text: '', font: TNR, size: 24 })] })] });
     const pageSize = { width: 11905, height: 16837 };
-    const margin = { top: 1700, right: 1700, bottom: 1700, left: 2267, header: 708, footer: 708 };
+    // Template Unitri (proposal MMUTP): atas 4 cm, kiri 3,5 cm, kanan & bawah 3 cm; jenis lain tetap
+    const margin = isMmutp(pr)
+      ? { top: 2268, right: 1701, bottom: 1701, left: 1985, header: 709, footer: 709 }
+      : { top: 1700, right: 1700, bottom: 1700, left: 2267, header: 708, footer: 708 };
 
     const doc = new Document({
       creator: 'SkripsiPlg',
@@ -2426,9 +2559,9 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       },
       sections: [
         // Sampul — tanpa nomor halaman
-        { properties: { page: { size: pageSize, margin } }, footers: { default: footerKosong }, children: cover },
+        { properties: { page: { size: pageSize, margin, ...(isMmutp(pr) ? { pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } : {}) } }, footers: { default: isMmutp(pr) ? footerNomor : footerKosong }, children: cover },
         // Front matter — romawi, mulai 1
-        { properties: { type: SectionType.NEXT_PAGE, page: { size: pageSize, margin, pageNumbers: { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footerNomor }, children: front },
+        { properties: { type: SectionType.NEXT_PAGE, page: { size: pageSize, margin, pageNumbers: isMmutp(pr) ? { formatType: NumberFormat.LOWER_ROMAN } : { start: 1, formatType: NumberFormat.LOWER_ROMAN } } }, footers: { default: footerNomor }, children: front },
         // Isi — desimal, mulai 1
         { properties: { type: SectionType.NEXT_PAGE, page: { size: pageSize, margin, pageNumbers: { start: 1, formatType: NumberFormat.DECIMAL } } }, footers: { default: footerNomor }, children: isi },
       ],
