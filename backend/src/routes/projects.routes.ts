@@ -2344,7 +2344,14 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
         t1(judul.toUpperCase(), { bold: true, after: 360 }),
         t1('PROPOSAL TESIS', { bold: true, before: 240, after: 240 }),
         t1('Ditulis untuk memenuhi Sebagai Persyaratan dalam', { size: 20 }),
-        t1('menempuh Gelar Magister Manajemen', { size: 20, after: 1800 }),
+        t1('menempuh Gelar Magister Manajemen', { size: 20, after: 240 }),
+        ...(() => {
+          try {
+            const berkas = require('path').join(__dirname, '..', '..', 'assets', 'logo-tridinanti.png');
+            const data = require('fs').readFileSync(berkas);
+            return [new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: 240, after: 240 }, children: [new ImageRun({ type: 'png', data, transformation: { width: 150, height: 150 } })] })];
+          } catch { return [t1('', { after: 1800 })]; }
+        })(),
         t1('Disusun Oleh :', { before: 240, after: 120 }),
         k1(`Nama\t: ${nama.toUpperCase()}`, { bold: true, indent: { left: 1700 } }),
         k1(`NPM\t: ${nim}`, { bold: true, indent: { left: 1700 } }),
