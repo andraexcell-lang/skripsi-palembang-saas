@@ -878,10 +878,10 @@ export function babPrompt(bab: string, p: any, refs: { doi: string; title: strin
     const kisiMm = (() => {
       if (bab !== 'lampiran') return '';
       const b3 = String(p?.content?.bab3 || '');
-      const mul = b3.search(/^3\.5\s+\S/m);
+      const mul = b3.search(/^3\.3\s+\S/m);
       if (mul < 0) return '';
       const sisa = b3.slice(mul);
-      const akhir = sisa.search(/^3\.6\s+\S/m);
+      const akhir = sisa.search(/^3\.4\s+\S/m);
       return (akhir > 0 ? sisa.slice(0, akhir) : sisa).slice(0, 24000);
     })();
     return buatPromptBabMmutp({
@@ -1674,7 +1674,12 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       // heading memutus rentetan daftar → butir berikutnya mulai blok (nomor) baru
       tutupBlokDaftar();
       // sub-bab "1.1 Latar Belakang" → "1.1  Latar Belakang" (dua spasi, persis referensi)
-      const teks = String(text).replace(/^(\d+(?:\.\d+)+)\.?\s+/, '$1  ');
+      let teks = String(text).replace(/^(\d+(?:\.\d+)+)\.?\s+/, '$1  ');
+      // Template Unitri (proposal MMUTP): sub-bab berhuruf "A.", anak "1.", cucu "a)" — bukan "3.1"
+      if (isMmutp(pr)) {
+        teks = String(text).replace(/^(\d+)\.(\d+)(?:\.(\d+))?(?:\.(\d+))?\.?\s+/, (_m, _b, y, z, w) =>
+          w ? `${String.fromCharCode(96 + Number(w))})  ` : z ? `${z}.  ` : `${String.fromCharCode(64 + Number(y))}.  `);
+      }
       const gaya = { font: TNR, bold: true, size: lvl === 1 ? 28 : 24, color: '000000' };
       const runs = baris2
         ? [...runsTeks(teks, gaya), new TextRun({ break: 1, text: baris2, ...gaya })]
@@ -1955,7 +1960,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
           alignment: AlignmentType.CENTER,
           spacing: { before: 120, after: 60, line: 240 }, // judul tabel = spasi 1
           children: [
-            new TextRun({ text: lampiran ? `${label} L` : `${label} ${noBab}.`, font: TNR, size: 24, bold: true }),
+            new TextRun({ text: lampiran ? `${label} L` : `${label} ${noBab}.${isMmutp(pr) ? ' ' : ''}`, font: TNR, size: 24, bold: true }),
             new SimpleField(`SEQ ${label} \\s 1`, String(n)),
             new TextRun({ text: judul ? ` ${judul}` : '', font: TNR, size: 24, bold: true }),
           ],

@@ -57,15 +57,11 @@ export const V_TESIS_MMUTP: VarianMmutp = {
   bab3: {
     judul: 'Bab III Metode Penelitian',
     subs: [
-      S('jenis_desain_penelitian', 'Desain Penelitian'),
       S('lokasi_waktu_penelitian', 'Tempat dan Waktu Penelitian'),
-      S('populasi_sampel', 'Populasi, Teknik Sampling, dan Sampel'),
-      S('rancangan_penelitian', 'Rancangan Penelitian'),
-      S('definisi_operasional', 'Definisi Konseptual dan Operasional Variabel'),
-      S('skala_pengukuran', 'Skala Pengukuran Data'),
-      S('prosedur_pengumpulan', 'Prosedur Pengumpulan Data'),
+      S('populasi_sampel', 'Populasi dan Sampel'),
+      S('definisi_operasional', 'Variabel dan Definisi Operasional'),
+      S('instrumen_penelitian', 'Instrumen Penelitian'),
       S('analisis_smartpls', 'Teknik Analisis Data'),
-      S('hipotesis_statistik', 'Hipotesis Statistik'),
     ],
   },
   bab4: {
@@ -124,15 +120,11 @@ export const KATA_MMUTP: Record<string, string> = {
   penelitian_terdahulu_naratif: '500-1000',
   kerangka_berpikir: '600-1200',
   hipotesis: '500-900',
-  jenis_desain_penelitian: '200-400',
   lokasi_waktu_penelitian: '150-300',
   populasi_sampel: '300-600',
-  rancangan_penelitian: '150-300',
   definisi_operasional: '1500-2800',
-  skala_pengukuran: '200-400',
-  prosedur_pengumpulan: '250-450',
-  analisis_smartpls: '1200-2200',
-  hipotesis_statistik: '300-700',
+  instrumen_penelitian: '600-1000',
+  analisis_smartpls: '2000-3500',
   hasil_analisis: '1800-2800',
   pembahasan_hipotesis: '2200-3600',
   simpulan: '250-450',
@@ -163,24 +155,16 @@ export const PANDUAN_SUB_MMUTP: Record<string, string> = {
     `Uraikan tiap jalur hubungan SATU PER SATU bernomor (sebanyak jalur pada aturan 2) dengan argumen teoretis (teori induk) dan dukungan jurnal pada tiap jalur. Akhiri dengan bagan teks terstruktur "Gambar 2.1 Kerangka Berpikir" (baris per kotak, hubungkan dengan →, sebut X, Z, Y sesuai judul) dan "Sumber: Diolah peneliti (Tahun)". Ini satu-satunya gambar pada proposal.`,
   hipotesis:
     `Rumuskan SEMUA hipotesis kerja (H1 s.d. Hn sesuai aturan 2), masing-masing DIDAHULUI 1 paragraf sintesis teoretis dan dukungan 3 jurnal (atau sebanyak yang tersedia pada daftar referensi), lalu rumusan "Hn: X berpengaruh positif dan signifikan terhadap Y." Hipotesis mediasi: "Hn: X berpengaruh terhadap Y melalui Z sebagai variabel mediasi." Jumlah selaras dengan rumusan masalah dan tujuan.`,
-  jenis_desain_penelitian:
-    `Pendekatan kuantitatif, jenis dan sifat penelitian (asosiatif/kausal, survei kuesioner), alasan memilih PLS-SEM pada model dengan variabel laten dan mediasi. Boleh bersitasi.`,
   lokasi_waktu_penelitian:
     `Lokasi (objek/instansi pada judul) dan waktu penelitian, lalu TABEL 3.1 "Jadwal Penelitian" bulanan (kolom "No | Kegiatan | Bulan 1 | Bulan 2 | ..." isi "✓" pada bulan pelaksanaan) dengan sumber "Sumber: Peneliti (Tahun)". Tanpa tabel lain.`,
   populasi_sampel:
-    `TANPA TABEL — tulis dalam paragraf: (a) populasi: definisi, jumlah total, dan rincian jumlah per unit kerja dalam kalimat (angka dari Data awal; jangan mengarang, bila tidak ada tulis [ISI jumlah populasi]); (b) teknik sampling: bila populasi < 100 gunakan Sampling Jenuh (sensus, tanpa rumus); bila ≥ 100 gunakan rumus Slovin (e = 5%, tampilkan perhitungannya sebagai kalimat/rumus teks biasa tanpa LaTeX) dan alokasi proporsional per unit kerja ditulis dalam kalimat; (c) ukuran sampel akhir. Boleh bersitasi.`,
-  rancangan_penelitian:
-    `Uraikan rancangan/model penelitian dalam teks (alur variabel X → Z → Y dan jalur hipotesis). TANPA gambar dan tanpa Gambar 3.1; rujuk Gambar 2.1 bila perlu.`,
+    `TANPA TABEL — tulis dalam paragraf dengan dua sub-sub: "1. Populasi" (definisi populasi bersitasi, populasi penelitian = pegawai objek pada judul, jumlah total dan rincian jumlah per unit kerja dalam kalimat; angka dari Data awal/pilihan populasi pengguna — jangan mengarang, bila tidak ada tulis [ISI jumlah populasi]) dan "2. Sampel" (definisi sampel bersitasi, alasan keterbatasan waktu/tenaga/dana, lalu: bila populasi < 100 gunakan Sampling Jenuh tanpa rumus; bila ≥ 100 gunakan rumus Slovin e = 5% — tulis rumus "n = N / (1 + N·e²)", keterangan n, N, e, dan perhitungan bertahap sebagai baris teks biasa tanpa LaTeX, pembulatan ke atas, serta alokasi proporsional per unit kerja ditulis dalam kalimat; tutup dengan ukuran sampel akhir).`,
   definisi_operasional:
-    `Untuk SETIAP variabel (Y, Z, X1, X2 sesuai judul): sub-judul "Variabel <nama>", lalu "Definisi Konseptual" (bersumber), "Definisi Operasional" (kalimat operasional pada objek), lalu TABEL KISI-KISI "Kisi-Kisi Instrumen Variabel <nama>" TEPAT 4 kolom "No | Dimensi | Indikator | No. Item Pertanyaan" (dimensi tebal, indikator bernomor dalam satu sel, kode item per baris, kode awalan 2 huruf variabel + nomor dua digit, mis. KN01), "Sumber: Penulis (Tahun)" di bawah tabel. Dimensi/indikator PERSIS sama dengan Bab II; jumlah butir 2–3 per indikator atau sesuai kebutuhan, kode berurutan tanpa lompat.`,
-  skala_pengukuran:
-    `Skala Likert 5 poin (SS=5, S=4, N=3, TS=2, STS=1) disertai bersitasi; TABEL scoring 2 kolom "Jawaban Responden | Skor" dengan judul di atas dan "Sumber:" di bawah.`,
-  prosedur_pengumpulan:
-    `Sumber data (primer: kuesioner; sekunder: dokumen instansi), langkah penyebaran dan pengumpulan kuesioner, uji coba/validasi instrumen, penanganan data hilang, dan pengendalian common method bias (prosedural + statistik full collinearity VIF).`,
+    `Buka dengan kalimat "Sesuai masalah dan tujuan penelitian, variabel penelitian ini terdiri dari:" lalu daftar bernomor jenis variabel (endogen/terikat, mediasi, eksogen/bebas) berurutan sesuai judul. Untuk SETIAP variabel: sub-judul "Variabel <nama>" dengan (a) Definisi Konseptual (bersumber), (b) Definisi Operasional (kalimat operasional pada objek penelitian), (c) TABEL KISI-KISI "Kisi-Kisi Instrumen Variabel <nama>" TEPAT 4 kolom "No | Dimensi | Indikator | No. Item Pertanyaan" (dimensi tebal, indikator bernomor dalam satu sel, kode item per baris, kode awalan 2 huruf variabel + nomor dua digit, mis. KN01), "Sumber: Penulis (Tahun)" di bawah tabel. Dimensi/indikator PERSIS sama dengan Bab II; jumlah butir 2–3 per indikator atau sesuai kebutuhan, kode berurutan tanpa lompat.`,
+  instrumen_penelitian:
+    `Sebutkan jenis data yang dikumpulkan per variabel dan bahwa pengumpulannya memakai instrumen kuesioner (sumber data primer: kuesioner; sekunder: dokumen instansi); langkah penyebaran dan pengumpulan kuesioner, uji coba/validasi instrumen, penanganan data hilang dan pengendalian common method bias. Lalu skala pengukuran: definisi skala pengukuran dan skala Likert bersitasi (bila tidak ada sumber pada prompt, tanpa sitasi), gradasi sangat positif–sangat negatif; TABEL scoring 2 kolom "Jawaban Responden | Skor" (Sangat Setuju 5, Setuju 4, Netral 3, Tidak Setuju 2, Sangat Tidak Setuju 1) dengan judul di atas dan "Sumber:" di bawah.`,
   analisis_smartpls:
-    `PLS-SEM berbantuan SmartPLS 4.0 (alasan memilih, bersitasi). (1) Outer model: Outer Loading ≥ 0,70 (0,60–0,70 dipertahankan bila tidak menurunkan AVE), AVE > 0,50, Fornell-Larcker/HTMT < 0,90, Composite Reliability dan Cronbach's Alpha ≥ 0,70, serta full collinearity VIF untuk common method bias; (2) Inner model: VIF (< 5, ideal < 3), R-Square, F-Square, PLSpredict (Q²predict); (3) uji hipotesis: bootstrapping 5.000 subsampel, uji dua arah, α 5%, interval kepercayaan BCa 95%; (4) pengaruh tak langsung (mediasi) diuji dengan bootstrapping specific indirect effect — TIDAK memakai uji Sobel (alasan bersitasi), klasifikasi mediasi penuh/parsial/tidak ada. Kriteria angka beserta sitasi sumbernya.`,
-  hipotesis_statistik:
-    `Rumusan H0 dan Ha untuk SETIAP hipotesis (jumlah selaras aturan 2), lalu TABEL aturan pengambilan keputusan (kolom "No | Kriteria | Keputusan": p-value ≤ 0,05 dan t-statistik > 1,96 → H0 ditolak/Ha diterima; selain itu → H0 diterima/Ha ditolak) dengan judul di atas dan "Sumber:" di bawah.`,
+    `PLS-SEM berbantuan SmartPLS 4.0 (alasan memilih, bersitasi), lalu tiga tahap bernomor. (1) Analisis Model Pengukuran (Outer Model): tiap uji ditulis dengan butir "Tujuan Uji" dan "Standar/Kriteria" — Validitas Konvergen (outer loading ≥ 0,70; 0,60–0,70 dipertahankan bila tidak menurunkan AVE), Validitas Diskriminan (cross loading, Fornell-Larcker/HTMT < 0,90), AVE > 0,50, Composite Reliability dan Cronbach's Alpha ≥ 0,70, full collinearity VIF untuk common method bias; (2) Analisis Model Struktural (Inner Model): VIF (< 5, ideal < 3), R-Square, Effect Size f², Path Coefficients, PLSpredict (Q²predict); (3) Pengujian Hipotesis: rumusan H0 dan Ha untuk SETIAP hipotesis (jumlah selaras aturan 2), bootstrapping 5.000 subsampel, uji dua arah, α 5%, interval kepercayaan BCa 95%, pengaruh tak langsung (mediasi) diuji dengan specific indirect effect — TIDAK memakai uji Sobel (alasan bersitasi), klasifikasi mediasi penuh/parsial/tidak ada; TABEL "Kriteria Keputusan Hasil Uji t-statistic" (kolom "No | Kriteria | Keputusan": p-value ≤ 0,05 dan t-statistik > 1,96 → H0 ditolak/Ha diterima; selain itu → H0 diterima/Ha ditolak) dengan judul di atas dan "Sumber:" di bawah. Kriteria angka beserta sitasi sumbernya.`,
   hasil_analisis:
     `Seluruh hasil olah data SmartPLS dengan judul tebal per bagian: karakteristik responden (jenis kelamin, usia, pendidikan, masa kerja), deskriptif variabel (mean, kategori), evaluasi outer model (loading, AVE, reliabilitas, validitas diskriminan, full collinearity VIF), evaluasi inner model (VIF, R², f², PLSpredict), uji hipotesis (path coefficient, t, p, keputusan) termasuk pengaruh tak langsung. Angka WAJIB hanya dari data Bab IV yang diberikan (olah data/tabulasi); dilarang membuat angka. Tiap tabel: judul di atas, "Sumber: Data Primer Diolah (Tahun)" di bawah, diikuti narasi interpretasi.`,
   pembahasan_hipotesis:
@@ -233,7 +217,7 @@ export type KonteksMmutp = {
   softwareNote: string;
   baganNote: string;
   tabulasiNote: string;
-  /** Kisi-kisi Bab 3.5 (untuk lampiran). */
+  /** Kisi-kisi Bab 3.3 (untuk lampiran). */
   kisiKonteks: string;
   /** Arahan admin (Mesin) sudah digabung oleh pemanggil — tidak ditambahkan di sini. */
 };
@@ -254,7 +238,7 @@ const SITASI_KUTIP_MMUTP = `Kutipan: (1) tulis dalam bahasa yang diminta; (2) bo
 const TARGET: Record<string, string> = {
   bab1: 'TARGET KEDALAMAN: total BAB I minimal 15.000 karakter; sub 1.1 minimal 8.500 karakter dengan 8 kutipan buku dan 4 kutipan jurnal.\n',
   bab2: 'TARGET KEDALAMAN: total BAB II minimal 29.000 karakter; sub 2.1 minimal 19.000 karakter — tiap variabel mendapat pengertian (5 jurnal + 5 buku), dimensi dan indikator; variabel Y juga faktor yang memengaruhi.\n',
-  bab3: 'TARGET KEDALAMAN: total BAB III minimal 18.000 karakter; sub 3.5 (definisi operasional + kisi-kisi per variabel) dan 3.8 (teknik analisis) paling rinci.\n',
+  bab3: 'TARGET KEDALAMAN: total BAB III minimal 18.000 karakter; sub 3.3 (variabel, definisi operasional + kisi-kisi per variabel) dan 3.5 (teknik analisis) paling rinci.\n',
   bab4: 'TARGET KEDALAMAN: total BAB IV minimal 20.000 karakter; 4.1 minimal 10.500 karakter, 4.2 minimal 8.500 karakter (tiap hipotesis minimal 4 paragraf).\n',
   bab5: 'TARGET KEDALAMAN: minimal 4.500 karakter; kesimpulan sebanyak hipotesis, implikasi 4 kebijakan, saran praktis dan akademis.\n',
   lampiran: 'TARGET KEDALAMAN: minimal 6.000 karakter — 6.1 kuesioner LENGKAP seluruh butir kisi-kisi; 6.2–6.5 kerangka tabel jujur dengan penanda [Diisi ...], tanpa angka karangan.\n',
@@ -273,7 +257,7 @@ export function buatPromptBabMmutp(k: KonteksMmutp): string {
   if (bab === 'bab3') khusus = `${k.populasiNote}${k.desainNote}${k.softwareNote}`;
   if (bab === 'bab4') khusus = `${k.tabulasiNote}`;
   if (bab === 'lampiran' && k.kisiKonteks) {
-    khusus = `KONTEKS WAJIB — KISI-KISI DARI BAB 3.5 (jumlah butir & kode item di Lampiran 6.1 WAJIB persis mengikuti indikator di sini):\n${k.kisiKonteks}\n`;
+    khusus = `KONTEKS WAJIB — KISI-KISI DARI BAB 3.3 (jumlah butir & kode item di Lampiran 6.1 WAJIB persis mengikuti indikator di sini):\n${k.kisiKonteks}\n`;
   }
 
   const penutup = bab === 'bab5' ? k.sitasiBab5 : `${k.sitasi}${SITASI_KUTIP_MMUTP}`;

@@ -31,5 +31,5 @@ Halaman Judul (judul kapital tebal tengah, "PROPOSAL TESIS", logo, Nama/NPM/Kons
 Alfabetis; entri APA dengan indentasi gantung; nama penulis seragam (Belakang, Inisial.).
 
 ## Status penerapan
-Sudah: margin, warna kepala tabel (semua tabel MMUTP), ukuran huruf tabel 10 pt.
-Belum (butuh keputusan/pekerjaan): Bab III 5 sub vs 9 sub; penomoran "Tabel 2. 1"; sub-bab berhuruf A.B.C.; Daftar Isi/Tabel/Gambar bergaya template; nomor halaman romawi; halaman judul & lembar persetujuan; gambar kerangka berpikir berupa gambar nyata (saat ini bagan teks).
+Sudah (PR #11): margin; kepala tabel biru dan font tabel 10 pt; Bab III MMUTP menjadi 5 sub mengikuti template (Tempat & Waktu, Populasi & Sampel, Variabel & Definisi Operasional + kisi-kisi, Instrumen, Teknik Analisis Data); heading ekspor berhuruf A. / 1. / a); caption "Tabel 3. 1".
+Belum: halaman judul & lembar persetujuan bergaya template; nomor halaman romawi bagian awal; Daftar Isi/Tabel/Gambar bergaya template; gambar kerangka berpikir sebagai gambar nyata (masih bagan teks); skala "Kurang Setuju" (template) vs "Netral" (spesifikasi MMUTP) — menunggu keputusan; Lampiran kuesioner format template (NO | PERNYATAAN | PILIHAN SS S KS TS STS tanpa kolom kode).
