@@ -29,7 +29,7 @@ const cek = (nama: string, syarat: boolean, nilai?: unknown) => {
   cek('jenis = tesis_mmutp_pls', JENIS_MMUTP === 'tesis_mmutp_pls');
   cek('Bab I 6 sub', v.bab1.subs.length === 6);
   cek('Bab II 4 sub', v.bab2.subs.length === 4);
-  cek('Bab III 5 sub mengikuti template Andre (3.1 Tempat dan Waktu … 3.5 Teknik Analisis Data)', v.bab3.subs.length === 5 && v.bab3.subs[0].key === 'lokasi_waktu_penelitian' && v.bab3.subs[4].key === 'analisis_smartpls');
+  cek('Bab III 6 sub mengikuti template Andre (3.1 Tempat dan Waktu … 3.6 Pengujian Hipotesis)', v.bab3.subs.length === 6 && v.bab3.subs[0].key === 'lokasi_waktu_penelitian' && v.bab3.subs[4].key === 'analisis_smartpls' && v.bab3.subs[5].key === 'pengujian_hipotesis');
   cek('Bab IV 2 sub, Bab V 3 sub', v.bab4.subs.length === 2 && v.bab5.subs.length === 3);
   cek('Lampiran 5 sub (kuesioner dulu)', v.lampiran.subs.length === 5 && v.lampiran.subs[0].key === 'kuisioner');
   cek('outlineFor memakai varian baru', outlineFor(pm).bab3.subs[2] === '3.3 Variabel dan Definisi Operasional');

@@ -1675,10 +1675,10 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       tutupBlokDaftar();
       // sub-bab "1.1 Latar Belakang" → "1.1  Latar Belakang" (dua spasi, persis referensi)
       let teks = String(text).replace(/^(\d+(?:\.\d+)+)\.?\s+/, '$1  ');
-      // Template Unitri (proposal MMUTP): sub-bab berhuruf "A.", anak "1.", cucu "a)" — bukan "3.1"
+      // Template Unitri (tesis lengkap MMUTP): "3.1.  Judul", "3.2.1.  Judul", tingkat 4 → "a)"
       if (isMmutp(pr)) {
-        teks = String(text).replace(/^(\d+)\.(\d+)(?:\.(\d+))?(?:\.(\d+))?\.?\s+/, (_m, _b, y, z, w) =>
-          w ? `${String.fromCharCode(96 + Number(w))})  ` : z ? `${z}.  ` : `${String.fromCharCode(64 + Number(y))}.  `);
+        teks = String(text).replace(/^(\d+)\.(\d+)\.(\d+)\.(\d+)\.?\s+/, (_m, _a, _b, _c, w) => `${String.fromCharCode(96 + Number(w))})  `)
+          .replace(/^(\d+(?:\.\d+)+)\.?\s+/, '$1.  ');
       }
       const gaya = { font: TNR, bold: true, size: lvl === 1 ? 28 : 24, color: '000000' };
       const runs = baris2
@@ -2342,7 +2342,7 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       cover.length = 0;
       cover.push(
         t1(judul.toUpperCase(), { bold: true, after: 360 }),
-        t1('PROPOSAL TESIS', { bold: true, before: 240, after: 240 }),
+        t1('TESIS', { bold: true, before: 240, after: 240 }),
         t1('Ditulis untuk memenuhi Sebagai Persyaratan dalam', { size: 20 }),
         t1('menempuh Gelar Magister Manajemen', { size: 20, after: 240 }),
         ...(() => {
@@ -2362,13 +2362,17 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
         t1(String(tahun), { bold: true }),
       );
       front.length = 0; C.length = 0;
-      H(1, 'LEMBAR PERSETUJUAN KOMISI PEMBIMBING');
-      C.push(
-        t1('Proposal Tesis ini Telah Disetujui Untuk Diujikan', { bold: true, before: 240, after: 240 }),
-        t1(judul.toUpperCase(), { bold: true, after: 240 }),
+      const judulT = judul.toUpperCase();
+      const identBlok = [
         k1(`Nama\t\t: ${nama.toUpperCase()}`, { bold: true }),
         k1(`NPM\t\t: ${nim}`, { bold: true }),
         k1(`Konsentrasi\t: ${konsentrasi}`, { bold: true }),
+      ];
+      H(1, 'LEMBAR PERSETUJUAN KOMISI PEMBIMBING');
+      C.push(
+        t1('Tesis ini Telah Disetujui Untuk Diujikan', { bold: true, before: 240, after: 240 }),
+        t1(judulT, { bold: true, after: 240 }),
+        ...identBlok,
         k1(`Judul Tesis\t: ${judul}`, { bold: true, after: 240 }),
         t1('Menyetujui :', { bold: true, after: 120 }),
         k1('Pembimbing Tesis', { bold: true, after: 240 }),
@@ -2379,11 +2383,63 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
         k1('\t\t\t\t  Dr. ……………………………, ………………', { bold: true }),
         k1('\t\t\t\t  NIDN : …………………', { bold: true, after: 360 }),
         t1('Mengetahui :', { before: 120, after: 120 }),
-        k1('Wakil Dekan FEB\t\t\tKaprodi MM', {}),
+        k1('Dekan FEB\t\t\t\tKaprodi MM', {}),
         k1('Nama : ………………………\t\tNama : ………………………', { bold: true }),
         k1('NIDN : …………………\t\t\tNIDN : …………………', { bold: true, after: 360 }),
         k1('Tanggal ………………………\t\tTanggal ………………………', { bold: true }),
       );
+      pushFront();
+      H(1, 'LEMBAR PERSETUJUAN KOMISI PENGUJI TESIS');
+      C.push(
+        t1(judulT, { bold: true, before: 240, after: 240 }),
+        t1('Dipertahankan di depan Komisi Penguji Tesis', { bold: true }),
+        t1('Program Studi Magister Manajemen Fakultas Ekonomi dan Bisnis', { bold: true }),
+        t1('Universitas Tridinanti', { bold: true, after: 240 }),
+        ...identBlok,
+        t1('Menyetujui :', { bold: true, before: 240, after: 240 }),
+        k1('Ketua Penguji :\t\t\t\tTanggal\t\tTanda Tangan', { bold: true, after: 120 }),
+        k1('………………………………\t\t\t…………………\t…………………', {}),
+        k1('NIDN : …………………', { after: 240 }),
+        k1('Anggota Penguji :', { bold: true, after: 120 }),
+        k1('1. ………………………………\t\t\t…………………\t…………………', {}),
+        k1('NIDN : …………………', { after: 120 }),
+        k1('2. ………………………………\t\t\t…………………\t…………………', {}),
+        k1('NIDN : …………………', { after: 240 }),
+        t1('Mengetahui :', { after: 120 }),
+        k1('Palembang, ………… ' + tahun + '\t\t\tPalembang, ………… ' + tahun, {}),
+        k1('Dekan FEB\t\t\t\tKaprodi MM', { after: 600 }),
+        k1('………………………………\t\t\t………………………………', { bold: true }),
+        k1('NIDN : …………………\t\t\tNIDN : …………………', {}),
+      );
+      pushFront();
+      H(1, 'KATA PENGANTAR');
+      paras(
+        `Puji dan syukur kepada Tuhan Yang Maha Esa, atas limpahan dan hidayah-Nya sehingga penulis dapat menyelesaikan Tesis yang berjudul "${judul}".\n\n` +
+        `Tesis ini ditulis untuk memenuhi sebagian syarat mendapatkan gelar Magister Manajemen dari ${kampus || 'Universitas Tridinanti'} Palembang Program Studi Magister Manajemen. Penulis menyadari bahwa penyusunan tesis ini tidak lepas dari bantuan berbagai pihak. Oleh karena itu, penulis menyampaikan penghargaan dan rasa terima kasih kepada:\n\n` +
+        '1. Ketua Yayasan Pendidikan Nasional Tridinanti Palembang.\n2. Rektor Universitas Tridinanti Palembang.\n3. Dekan Fakultas Ekonomi & Bisnis Universitas Tridinanti Palembang.\n4. Wakil Dekan I Fakultas Ekonomi & Bisnis Universitas Tridinanti Palembang.\n5. Direktur Program Pascasarjana Universitas Tridinanti Palembang.\n6. Ketua Program Studi Magister Manajemen sekaligus selaku Pembimbing I, yang senantiasa meluangkan waktu, pikiran dan tenaganya untuk memberikan bimbingan dan arahan dalam menyelesaikan Tesis ini.\n7. Pembimbing II yang senantiasa meluangkan waktu, pikiran dan tenaganya untuk memberikan bimbingan dan arahan dalam menyelesaikan Tesis ini.\n8. Para dosen dan pihak-pihak yang telah meluangkan waktu untuk berpartisipasi dalam penulisan Tesis ini.\n9. Kedua orang tua dan keluarga yang selalu memberikan dukungan dan semangat.\n10. Teman-teman seperjuangan yang selalu memberikan dukungan.\n\n' +
+        'Penulis menyadari mungkin dalam Tesis ini masih terdapat banyak kekurangan, untuk itu diharapkan tanggapan dan masukan dari berbagai pihak sebagai bahan perbaikan dengan harapan dan pada akhirnya Tesis ini dapat disajikan sebagai buah karya yang bermanfaat bagi masyarakat dibidang Manajemen.\n\n' +
+        `Palembang, ………… ${tahun}\n\n\n${nama}`
+      );
+      pushFront();
+      H(1, 'ABSTRAK');
+      if (pr.content?.abstrak) paras(pr.content.abstrak);
+      else paras('Abstrak dibuat setelah penelitian selesai. Lanjutkan ke Bab IV–V lebih dulu; abstrak lalu tergenerate otomatis. Bisa juga ditulis sendiri — klik teks ini untuk mengetik.');
+      pushFront();
+      H(1, 'ABSTRACT');
+      paras('The abstract is written after the research is completed. Continue to Chapters IV-V first; the abstract will then be generated automatically. You can also write it yourself — click this text to type.');
+      pushFront();
+      H(1, 'SURAT PERNYATAAN');
+      paras(
+        `Saya yang bertanda tangan di bawah ini:\nNama : ${nama}\nNPM : ${nim}\nProgram studi : Magister Manajemen ${kampus || 'Universitas Tridinanti'} Palembang\nJudul tesis : ${judul}\n\n` +
+        'Dengan ini menyatakan dengan sesungguhnya bahwa:\n' +
+        '1. Tesis yang saya susun sebagai salah satu syarat untuk memperoleh gelar Magister Manajemen (MM) dari Fakultas Ekonomi & Bisnis Program Studi Magister Manajemen Universitas Tridinanti Palembang seluruhnya adalah hasil karya sendiri.\n' +
+        '2. Apabila ada bagian-bagian tertentu dalam penulisan tesis yang saya kutip dari hasil karya orang lain, akan saya tulis sumbernya dengan jelas, sesuai norma, kaidah dan etika penulisan ilmiah.\n' +
+        '3. Jika dikemudian hari ditemukan seluruh atau sebagian tesis yang saya susun ini bukan hasil karya saya sendiri atau adanya plagiat dalam bagian-bagian tertentu, saya bersedia menerima sanksi pencabutan gelar Akademik Magister Manajemen (MM) yang saya sandang dan sanksi-sanksi lainnya sesuai dengan peraturan perundang-undangan.\n\n' +
+        `Demikianlah pernyataan ini saya buat dengan sesungguhnya dalam keadaan sadar dengan rasa tanggung jawab tanpa paksaan dari pihak manapun.\n\nPalembang, ………… ${tahun}\nYang menyatakan,\n\n\n${nama}`
+      );
+      pushFront();
+      H(1, 'DAFTAR RIWAYAT HIDUP');
+      paras('DATA PRIBADI\nNama : ' + nama + '\nTempat, Tanggal Lahir : ………………………………\nAlamat : ………………………………\n\nRIWAYAT PENDIDIKAN\nS-1 : ………………………………\nSMA : ………………………………\nSMP : ………………………………\nSD : ………………………………');
       pushFront();
       H(1, 'DAFTAR ISI');
       C.push(new TableOfContents('Daftar Isi', { hyperlink: true, headingStyleRange: '1-3', beginDirty: true }));
@@ -2396,6 +2452,9 @@ router.get('/:id/export-docx', requireAuthOrKey, async (req: AuthRequest, res) =
       H(1, 'DAFTAR GAMBAR');
       C.push(new TableOfContents('Daftar Gambar', { hyperlink: true, captionLabel: 'Gambar', beginDirty: true }));
       tocHint();
+      pushFront();
+      H(1, 'DAFTAR LAMPIRAN');
+      paras(varianFor(pr).lampiran.subs.map((x: any, i: number) => `Lampiran ${i + 1}  ${x.label}`).join('\n'));
       pushFront();
     }
 

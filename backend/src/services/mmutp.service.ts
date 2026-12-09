@@ -62,6 +62,7 @@ export const V_TESIS_MMUTP: VarianMmutp = {
       S('definisi_operasional', 'Variabel dan Definisi Operasional'),
       S('instrumen_penelitian', 'Instrumen Penelitian'),
       S('analisis_smartpls', 'Teknik Analisis Data'),
+      S('pengujian_hipotesis', 'Pengujian Hipotesis'),
     ],
   },
   bab4: {
@@ -124,7 +125,8 @@ export const KATA_MMUTP: Record<string, string> = {
   populasi_sampel: '300-600',
   definisi_operasional: '1500-2800',
   instrumen_penelitian: '600-1000',
-  analisis_smartpls: '2000-3500',
+  analisis_smartpls: '1500-2600',
+  pengujian_hipotesis: '600-1100',
   hasil_analisis: '1800-2800',
   pembahasan_hipotesis: '2200-3600',
   simpulan: '250-450',
@@ -164,7 +166,9 @@ export const PANDUAN_SUB_MMUTP: Record<string, string> = {
   instrumen_penelitian:
     `Sebutkan jenis data yang dikumpulkan per variabel dan bahwa pengumpulannya memakai instrumen kuesioner (sumber data primer: kuesioner; sekunder: dokumen instansi); langkah penyebaran dan pengumpulan kuesioner, uji coba/validasi instrumen, penanganan data hilang dan pengendalian common method bias. Lalu skala pengukuran: definisi skala pengukuran dan skala Likert bersitasi (bila tidak ada sumber pada prompt, tanpa sitasi), gradasi sangat positif–sangat negatif; TABEL scoring 2 kolom "Jawaban Responden | Skor" (Sangat Setuju 5, Setuju 4, Netral 3, Tidak Setuju 2, Sangat Tidak Setuju 1) dengan judul di atas dan "Sumber:" di bawah.`,
   analisis_smartpls:
-    `PLS-SEM berbantuan SmartPLS 4.0 (alasan memilih, bersitasi), lalu tiga tahap bernomor. (1) Analisis Model Pengukuran (Outer Model): tiap uji ditulis dengan butir "Tujuan Uji" dan "Standar/Kriteria" — Validitas Konvergen (outer loading ≥ 0,70; 0,60–0,70 dipertahankan bila tidak menurunkan AVE), Validitas Diskriminan (cross loading, Fornell-Larcker/HTMT < 0,90), AVE > 0,50, Composite Reliability dan Cronbach's Alpha ≥ 0,70, full collinearity VIF untuk common method bias; (2) Analisis Model Struktural (Inner Model): VIF (< 5, ideal < 3), R-Square, Effect Size f², Path Coefficients, PLSpredict (Q²predict); (3) Pengujian Hipotesis: rumusan H0 dan Ha untuk SETIAP hipotesis (jumlah selaras aturan 2), bootstrapping 5.000 subsampel, uji dua arah, α 5%, interval kepercayaan BCa 95%, pengaruh tak langsung (mediasi) diuji dengan specific indirect effect — TIDAK memakai uji Sobel (alasan bersitasi), klasifikasi mediasi penuh/parsial/tidak ada; TABEL "Kriteria Keputusan Hasil Uji t-statistic" (kolom "No | Kriteria | Keputusan": p-value ≤ 0,05 dan t-statistik > 1,96 → H0 ditolak/Ha diterima; selain itu → H0 diterima/Ha ditolak) dengan judul di atas dan "Sumber:" di bawah. Kriteria angka beserta sitasi sumbernya.`,
+    `PLS-SEM berbantuan SmartPLS 4.0 (alasan memilih, bersitasi), lalu dua tahap bernomor. (1) Analisis Model Pengukuran (Outer Model): tiap uji ditulis dengan butir "Tujuan Uji" dan "Standar/Kriteria" — Validitas Konvergen (outer loading ≥ 0,70; 0,60–0,70 dipertahankan bila tidak menurunkan AVE), Validitas Diskriminan (cross loading, Fornell-Larcker/HTMT < 0,90), AVE > 0,50, Composite Reliability dan Cronbach's Alpha ≥ 0,70, full collinearity VIF untuk common method bias; (2) Analisis Model Struktural (Inner Model): VIF (< 5, ideal < 3), Koefisien Determinasi R-Square, Effect Size f², Path Coefficients, PLSpredict (Q²predict). Kriteria angka beserta sitasi sumbernya. Pengujian hipotesis TIDAK dibahas di sub ini (ada di sub berikutnya).`,
+  pengujian_hipotesis:
+    `Rumusan H0 dan Ha untuk SETIAP hipotesis (jumlah selaras aturan 2); teknik bootstrapping 5.000 subsampel, uji dua arah, α 5%, interval kepercayaan BCa 95%; pengaruh tak langsung (mediasi) diuji dengan specific indirect effect — TIDAK memakai uji Sobel (alasan bersitasi), klasifikasi mediasi penuh/parsial/tidak ada; TABEL "Kriteria Keputusan Hasil Uji t-statistic" (kolom "No | Kriteria | Keputusan": p-value ≤ 0,05 dan t-statistik > 1,96 → H0 ditolak/Ha diterima; selain itu → H0 diterima/Ha ditolak) dengan judul di atas dan "Sumber:" di bawah.`,
   hasil_analisis:
     `Seluruh hasil olah data SmartPLS dengan judul tebal per bagian: karakteristik responden (jenis kelamin, usia, pendidikan, masa kerja), deskriptif variabel (mean, kategori), evaluasi outer model (loading, AVE, reliabilitas, validitas diskriminan, full collinearity VIF), evaluasi inner model (VIF, R², f², PLSpredict), uji hipotesis (path coefficient, t, p, keputusan) termasuk pengaruh tak langsung. Angka WAJIB hanya dari data Bab IV yang diberikan (olah data/tabulasi); dilarang membuat angka. Tiap tabel: judul di atas, "Sumber: Data Primer Diolah (Tahun)" di bawah, diikuti narasi interpretasi.`,
   pembahasan_hipotesis:

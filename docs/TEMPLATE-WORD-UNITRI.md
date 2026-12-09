@@ -1,4 +1,4 @@
-# Template Word Unitri (acuan: proposal ANDRE JULIANSYA, MM-MSDM, 65 hlm)
+# Template Word Unitri (acuan FINAL: TESIS ANDRE JULIANSYA lengkap, 145 hlm; sebelumnya proposal 65 hlm)
 
 Diekstrak dari file contoh pengguna. Berlaku untuk ekspor jenis `tesis_mmutp_pls`.
 
@@ -30,7 +30,12 @@ Halaman Judul (judul kapital tebal tengah, "PROPOSAL TESIS", logo, Nama/NPM/Kons
 ## Daftar Pustaka
 Alfabetis; entri APA dengan indentasi gantung; nama penulis seragam (Belakang, Inisial.).
 
-## Status penerapan
-Sudah (PR #11): margin; kepala tabel biru dan font tabel 10 pt; Bab III MMUTP menjadi 5 sub mengikuti template (Tempat & Waktu, Populasi & Sampel, Variabel & Definisi Operasional + kisi-kisi, Instrumen, Teknik Analisis Data); heading ekspor berhuruf A. / 1. / a); caption "Tabel 3. 1".
-Sudah juga: halaman judul + Lembar Persetujuan Komisi Pembimbing (pembimbing/NIDN dikosongkan titik-titik), urutan Daftar Isi → Daftar Tabel → Daftar Gambar, nomor romawi mulai dari sampul (i), tanpa Kata Pengantar/Pengesahan/Abstrak.
-Sudah: logo di sampul (backend/assets/logo-tridinanti.png). Belum: kolom Konsentrasi memakai identitas.konsentrasi (belum ada isian di formulir); gambar kerangka berpikir berlabel H1…Hn gaya template (perlu diperiksa pada ekspor nyata); skala "Kurang Setuju" (template) vs "Netral" (spesifikasi MMUTP) — menunggu keputusan; Lampiran kuesioner format template (NO | PERNYATAAN | PILIHAN SS S KS TS STS tanpa kolom kode).
+## Koreksi setelah template tesis lengkap (menggantikan butir bertentangan di atas)
+- Penomoran heading NUMERIK dengan titik akhir: "3.1.  Judul", "3.2.1.  Judul", tingkat 4 "a)  Judul" (bukan A./B.).
+- Bab III 6 sub: 3.1 Tempat & Waktu, 3.2 Populasi & Sampel (3.2.1 Populasi, 3.2.2 Sampel), 3.3 Variabel & Definisi Operasional (kisi-kisi), 3.4 Instrumen, 3.5 Teknik Analisis Data, 3.6 Pengujian Hipotesis (Tabel kriteria uji t).
+- Bab IV: 4.1 Hasil Analisis, 4.2 Pembahasan Hasil; Bab V: 5.1 Kesimpulan, 5.2 Implikasi Kebijakan, 5.3 Saran.
+- Bagian awal: Halaman Judul ("TESIS" + logo) → Persetujuan Komisi Pembimbing → Persetujuan Komisi Penguji → Kata Pengantar → Abstrak → Abstract → Surat Pernyataan → Daftar Riwayat Hidup → Daftar Isi → Daftar Tabel → Daftar Gambar → Daftar Lampiran.
+
+## Status penerapan (PR #11)
+Sudah: margin; kepala tabel biru & font tabel 10 pt; Bab III 6 sub; heading numerik bertitik; caption "Tabel 3. 1"; sampul "TESIS" + logo; seluruh bagian awal di atas (nama pembimbing/penguji/NIDN, kota, tanggal dikosongkan titik-titik).
+Belum: Daftar Lampiran memakai daftar statis tanpa nomor halaman; kolom Konsentrasi (identitas.konsentrasi belum ada di formulir); gambar kerangka berpikir/model hasil (Gambar 4.1, 4.2) perlu diperiksa pada ekspor nyata; kuesioner dengan/ tanpa kolom kode (menunggu keputusan). Skala Likert tetap "Netral" (keputusan pengguna).
